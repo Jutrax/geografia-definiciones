@@ -180,6 +180,7 @@
     <button class="subj" data-subj="geo">Geografía · 1.er examen</button>
     <button class="subj" data-subj="geo2">Geografía · 2.º examen</button>
     <button class="subj" data-subj="eng">Inglés · Tema 1</button>
+    <button class="subj" data-subj="eng2">Inglés · Tema 2</button>
     <button class="subj" data-subj="len">Lengua</button>
   </div>
 
@@ -543,6 +544,64 @@ const ENG_DEFS = [
   ["Unidad 6 (trad. de Claude)", "tell off", "regañar, reñir"]
 ].map(([group, concept, definition], id) => ({ id, group, concept, definition }));
 
+// Vocabulario inglés Tema 2: [apartado, inglés, español] del PDF vocabulario_unit
+const ENG2_DEFS = [
+  ["Education", "assignment", "tarea / trabajo"],
+  ["Education", "cheat (v)", "hacer trampas / copiar"],
+  ["Education", "compulsory", "obligatorio"],
+  ["Education", "degree", "título universitario / carrera universitaria"],
+  ["Education", "drop out (v)", "abandonar los estudios"],
+  ["Education", "enrolled", "matriculado/a"],
+  ["Education", "field", "campo / ámbito / especialidad"],
+  ["Education", "punishment", "castigo"],
+  ["Education", "requirement", "requisito"],
+  ["Education", "revise", "repasar / estudiar"],
+  ["Education", "scholarship", "beca"],
+  ["Words from the Text", "attend", "asistir (a clase, a un evento...)"],
+  ["Words from the Text", "be into something", "gustarle mucho algo / estar interesado en algo"],
+  ["Words from the Text", "be up to", "estar haciendo algo / depender de"],
+  ["Words from the Text", "enhance", "mejorar / potenciar"],
+  ["Words from the Text", "expect", "esperar / tener expectativas"],
+  ["Words from the Text", "expose", "exponer / dejar al descubierto"],
+  ["Words from the Text", "force", "obligar / forzar"],
+  ["Adjectives", "glad", "contento/a / encantado/a"],
+  ["Adjectives", "host (v)", "acoger / hacer de anfitrión"],
+  ["Adjectives", "look back", "recordar / mirar hacia atrás"],
+  ["Adjectives", "open-minded", "de mente abierta"],
+  ["Adjectives", "outgoing", "extrovertido/a / sociable"],
+  ["Adjectives", "roommate", "compañero/a de habitación o piso"],
+  ["Adjectives", "stubborn", "testarudo/a / terco/a"],
+  ["Adjectives", "unfamiliar", "desconocido/a / poco familiar"],
+  ["Compound Adjectives", "eye-catching", "llamativo/a / que atrae la atención"],
+  ["Compound Adjectives", "first-hand", "de primera mano"],
+  ["Compound Adjectives", "half-hearted", "poco entusiasta / hecho sin ganas"],
+  ["Compound Adjectives", "kind-hearted", "bondadoso/a / de buen corazón"],
+  ["Compound Adjectives", "long-lasting", "duradero/a"],
+  ["Compound Adjectives", "part-time", "a tiempo parcial"],
+  ["Compound Adjectives", "short-term", "a corto plazo"],
+  ["Compound Adjectives", "time-saving", "que ahorra tiempo"],
+  ["Phrasal Verbs", "back up", "respaldar / apoyar"],
+  ["Phrasal Verbs", "cheer up", "animar / alegrarse"],
+  ["Phrasal Verbs", "count on", "contar con / confiar en"],
+  ["Phrasal Verbs", "get around to", "encontrar finalmente tiempo para hacer algo"],
+  ["Phrasal Verbs", "get back", "volver / regresar"],
+  ["Phrasal Verbs", "get by", "arreglárselas / salir adelante"],
+  ["Phrasal Verbs", "go over", "repasar / revisar"],
+  ["Phrasal Verbs", "hand in", "entregar"],
+  ["Phrasal Verbs", "hold back", "contener / reprimirse"],
+  ["Phrasal Verbs", "leave out", "omitir / dejar fuera"],
+  ["Phrasal Verbs", "look up to", "admirar / tener en gran estima"],
+  ["Phrasal Verbs", "think over", "reflexionar sobre / pensar detenidamente"],
+  ["Extra", "bring up", "mencionar / sacar un tema"],
+  ["Extra", "get at", "insinuar / querer decir"],
+  ["Extra", "keep up", "mantener el ritmo / seguir el ritmo"],
+  ["Extra", "narrow-minded", "de mente cerrada"],
+  ["Extra", "self-centred", "egocéntrico/a"],
+  ["Extra", "strong-willed", "de voluntad fuerte / decidido/a"],
+  ["Extra", "well-behaved", "bien educado/a / de buen comportamiento"],
+  ["Extra", "well-paid", "bien pagado/a"]
+].map(([group, concept, definition], id) => ({ id, group, concept, definition }));
+
 // Geografía, segundo examen: Tema clima y Tema agua y red hidrográfica
 const GEO2_DEFS = [
   ["Tema clima", "Amplitud térmica", "diferencia entre la temperatura más elevada y la más baja registrada en un lugar, durante un período determinado"],
@@ -613,6 +672,7 @@ const LEN_DEFS = [
 
 let DEFS = GEO_DEFS;
 const SUBJECTS = {
+  eng2: { title: "VOCABULARIO INGLÉS — TEMA 2", topics: [["all", "Mezclar todo"], ["Education", "Education"], ["Words from the Text", "Words from the Text"], ["Adjectives", "Adjectives"], ["Compound Adjectives", "Compound Adjectives"], ["Phrasal Verbs", "Phrasal Verbs"], ["Extra", "Extra"]] },
   geo2: { title: "GEOGRAFÍA — DEFINICIONES (2.º EXAMEN)", topics: [["all", "Mezclar ambos"], ["Tema clima", "Clima"], ["Tema agua y red hidrográfica", "Agua y red hidrográfica"]] },
   len: { title: "LENGUA — RECURSOS EXPRESIVOS", topics: [["all", "Todos los recursos"]] },
   geo: { title: "GEOGRAFÍA — DEFINICIONES", topics: [["all", "Mezclar ambos"], ["Generales", "Generales"], ["Tema relieve", "Relieve"]] },
@@ -637,7 +697,7 @@ function capture() { STORE.subject = S.subject; STORE.common = pick(S, COMMON); 
 
 function applySubject(k) {
   S.subject = k;
-  DEFS = k === "eng" ? ENG_DEFS : k === "len" ? LEN_DEFS : k === "geo2" ? GEO2_DEFS : GEO_DEFS;
+  DEFS = k === "eng" ? ENG_DEFS : k === "len" ? LEN_DEFS : k === "geo2" ? GEO2_DEFS : k === "eng2" ? ENG2_DEFS : GEO_DEFS;
   const blank = { queue: [], idx: 0, ok: 0, bad: 0, time: 0, timedN: 0, res: {}, last: null, done: false };
   const saved = STORE.per[k] || {};
   Object.assign(S, { ok: 0, bad: 0, failed: [], right: [], hard: [], onlyFailed: false, topic: "all" }, saved);
@@ -690,7 +750,7 @@ function norm(s) {
 }
 
 // Qué se enseña y qué hay que contestar: en inglés se puede elegir la dirección
-const isEng = () => S.subject === "eng";
+const isEng = () => S.subject === "eng" || S.subject === "eng2";
 const promptOf = d => isEng() && S.dir === "en-es" ? d.concept : d.definition;
 const answerOf = d => isEng() && S.dir === "en-es" ? d.definition : d.concept;
 const cmp = t => norm(t).replace(/ /g, "");
