@@ -662,11 +662,11 @@ const LIT = [
   ["Antonio Machado", ["Machado"], { "Poesía": ["Soledades", "Soledades. Galerías. Otros poemas", "Campos de Castilla", "Nuevas canciones"] }],
   ["Juan Ramón Jiménez", ["Jiménez", "JRJ"], { "Poesía": ["Almas de violeta", "Ninfeas", "La soledad sonora", "Sonetos espirituales", "Diario de un poeta recién casado", "Eternidades", "Animal de fondo", "Dios deseado y deseante"] }],
   ["Pedro Salinas", ["Salinas"], { "Poesía": ["La voz a ti debida", "Razón de amor"] }],
-  ["Jorge Guillén", ["Guillén"], { "Poesía": ["Cántico", "Clamor", "Aire nuestro"] }],
+  ["Jorge Guillén", ["Guillén"], { "Poesía": ["Cántico", "Clamor"] }],
   ["Gerardo Diego", ["Diego"], { "Poesía": ["Imagen", "Fábula de Equis y Zeda", "Alondra de verdad"] }],
   ["Federico García Lorca", ["García Lorca", "Lorca"], { "Poesía": ["Romancero gitano", "Poeta en Nueva York"], Teatro: ["Mariana Pineda", "La zapatera prodigiosa", "Amor del don Perlimplín con Belisa en su jardín", "El público", "Así que pasen cinco años", "Bodas de sangre", "Yerma", "La casa de Bernarda Alba", "Doña Rosita la soltera", "Comedia sin título"] }],
   ["Rafael Alberti", ["Alberti"], { "Poesía": ["Marinero en tierra", "Sobre los ángeles", "El poeta en la calle", "Baladas y canciones del Paraná"], Teatro: ["El hombre deshabitado", "El adefesio", "Noche de guerra en el Museo del Prado"] }],
-  ["Luis Cernuda", ["Cernuda"], { "Poesía": ["Égloga, elegía, oda", "Los placeres prohibidos", "Donde habite el olvido", "Las nubes", "Desolación de la Quimera", "La Realidad y el Deseo"] }],
+  ["Luis Cernuda", ["Cernuda"], { "Poesía": ["Égloga, elegía, oda", "Los placeres prohibidos", "Donde habite el olvido", "Las nubes", "Desolación de la Quimera"] }],
   ["Vicente Aleixandre", ["Aleixandre"], { "Poesía": ["La destrucción o el amor", "Sombra del paraíso"] }],
   ["Concha Méndez", ["Méndez"], { "Poesía": ["Canciones de mar y tierra"] }],
   ["Josefina de la Torre", ["De la Torre"], { "Poesía": ["Marzo incompleto"] }],
@@ -863,7 +863,7 @@ function load() {
     }
     if (raw && typeof raw === "object") STORE = Object.assign(STORE, raw);
   } catch (e) { /* sin localStorage: se sigue sin guardar */ }
-  if (STORE.litV !== 3) { delete STORE.per.lit; STORE.litV = 3; }
+  if (STORE.litV !== 4) { delete STORE.per.lit; STORE.litV = 4; }
   if (STORE.vangV !== 3) { delete STORE.per.vang; STORE.vangV = 3; }
   Object.assign(S, STORE.common);
   if (S.litSel) S.litSel = S.litSel.filter(n => LIT.some(a => a[0] === n));
