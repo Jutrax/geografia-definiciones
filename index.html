@@ -118,6 +118,7 @@
   .au-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 12px; margin-top: 12px; }
   .au-grid label { display: flex; gap: 8px; align-items: center; font-size: .9rem; cursor: pointer; }
   .au-grid input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; flex: none; }
+  .definition, .rv-row span { white-space: pre-line; }
   .subj:hover { border-color: var(--accent); }
   .subj.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .lbl { align-self: center; font-size: .85rem; color: var(--muted); }
@@ -684,39 +685,53 @@ const VCLUE = {
   "Surrealismo": "Francia, Breton · sueños, subconsciente, escritura automática e imágenes irracionales."
 };
 const VANG = [
-  ["Apuntes", "Futurismo", "Procedente de Italia, con Marinetti."],
-  ["Apuntes", "Futurismo", "Exalta la mecanización y la tecnología, con temas como la máquina, el cine, la fuerza, el deporte o la energía eléctrica."],
-  ["Apuntes", "Futurismo", "Usa onomatopeyas y busca el dinamismo y la rapidez verbal, rompiendo incluso con la sintaxis."],
-  ["Apuntes", "Cubismo", "Originario de Francia, con Apollinaire."],
-  ["Apuntes", "Cubismo", "Descompone la realidad con composiciones libres."],
-  ["Apuntes", "Cubismo", "La tipografía presenta diferentes tamaños formando imágenes (caligramas) y usa el «collage»."],
-  ["Apuntes", "Dadaísmo", "Su autor es Tristán Tzara."],
-  ["Apuntes", "Dadaísmo", "Propone liberar la fantasía y recurre al lenguaje incoherente, como el balbuceo infantil."],
-  ["Apuntes", "Dadaísmo", "Recurre a lo absurdo como burla a lo burgués."],
-  ["Apuntes", "Ultraísmo", "Su autor es Guillermo de Torre."],
-  ["Apuntes", "Ultraísmo", "Fue efímero y mezclaba los temas maquinistas y deportivos con los «poemas visuales»."],
-  ["Apuntes", "Ultraísmo", "Pretendía «ir más allá» del novecentismo de la época; suprime los signos de puntuación y pretende captar las sensaciones."],
-  ["Apuntes", "Creacionismo", "Entre sus autores está Vicente Huidobro."],
-  ["Apuntes", "Creacionismo", "Persigue que el poema sea creación pura y no imitación o traducción de la realidad."],
-  ["Apuntes", "Creacionismo", "Las palabras se eligen mediante el azar y se destruye el lenguaje creando palabras nuevas."],
-  ["Apuntes", "Creacionismo", "Gerardo Diego lo cultivó en «Imagen»."],
-  ["Apuntes", "Surrealismo", "Encabezado por el francés André Breton, fue el ismo más importante."],
-  ["Apuntes", "Surrealismo", "Promueve las imágenes del azar, el subconsciente y los sueños, rompiendo con lo racional y lo moral."],
-  ["Apuntes", "Surrealismo", "La escritura es automática y Juan Larrea fue su difusor en España."],
-  ["Apuntes", "Surrealismo", "Lorca lo emplea en «Poeta en Nueva York» y Alberti en «Sobre los ángeles»."],
-  ["Citas", "Futurismo", "«Un automóvil rugiente es más bello que la Victoria de Samotracia.»", "Marinetti, manifiesto de 1909."],
-  ["Citas", "Futurismo", "«Queremos cantar el amor al peligro, el hábito de la energía y de la temeridad.»", "Marinetti, manifiesto de 1909."],
-  ["Citas", "Creacionismo", "«¿Por qué cantáis la rosa, oh poetas? Hacedla florecer en el poema.»", "Huidobro."],
-  ["Citas", "Creacionismo", "«El poeta es un pequeño Dios.»", "Huidobro."],
-  ["Citas", "Dadaísmo", "«Coja un periódico. Coja unas tijeras. Escoja en el periódico un artículo de la longitud que cuenta darle a su poema.»", "Tzara, receta para hacer un poema."],
-  ["Citas", "Dadaísmo", "«Dadá no significa nada.»", "Tzara, manifiesto de 1918."],
-  ["Citas", "Surrealismo", "«Automatismo psíquico puro: dictado del pensamiento sin la intervención reguladora de la razón.»", "Breton, manifiesto de 1924."],
-  ["Práctica", "Futurismo", "¡Brrrum! El motor ruge, la turbina canta, ¡viva la velocidad eléctrica!"],
-  ["Práctica", "Surrealismo", "Anoche mi reloj lloraba peces mientras las escaleras soñaban con mi madre."],
-  ["Práctica", "Dadaísmo", "Ta ta bu bu zapato lunes glo glo paraguas pum."],
-  ["Práctica", "Creacionismo", "El cielohoja florece una lunatrompa recién inventada por mi voz."],
-  ["Práctica", "Cubismo", "Las letras, de distintos tamaños, dibujan una torre vista desde varios lados a la vez."],
-  ["Práctica", "Ultraísmo", "avión gol cronómetro estadio sol sin puntos ni comas la sensación del verano"]
+  ["Texto real", "Futurismo", "«Un automóvil rugiente es más bello que la Victoria de Samotracia.»", "Marinetti."],
+  ["Texto real", "Futurismo", "«Queremos cantar el amor al peligro, el hábito de la energía y de la temeridad.»", "Marinetti."],
+  ["Texto real", "Futurismo", "«Quietas, dormidas están,\nlas treinta redondas blancas.»", "Salinas habla de las teclas de una máquina de escribir."],
+  ["Texto real", "Creacionismo", "«¿Por qué cantáis la rosa, oh poetas?\nHacedla florecer en el poema.»", "Huidobro."],
+  ["Texto real", "Creacionismo", "«El poeta es un pequeño Dios.»", "Huidobro."],
+  ["Texto real", "Creacionismo", "«Que el verso sea como una llave\nque abra mil puertas.»", "Huidobro."],
+  ["Texto real", "Creacionismo", "«Al horitaña de la montazonte\nla violondrina y el goloncelo.»", "Huidobro."],
+  ["Texto real", "Dadaísmo", "«Coja un periódico. Coja unas tijeras. Escoja en el periódico un artículo de la longitud que cuenta darle a su poema.»", "Tzara."],
+  ["Texto real", "Surrealismo", "«La aurora de Nueva York tiene\ncuatro columnas de cieno\ny un huracán de negras palomas\nque chapotean las aguas podridas.»", "Lorca."],
+  ["Texto real", "Surrealismo", "«Asesinado por el cielo,\nentre las formas que van hacia la sierpe\ny las formas que buscan el cristal.»", "Lorca."],
+  ["Texto real", "Surrealismo", "«Debajo de las multiplicaciones\nhay una gota de sangre de pato.»", "Lorca."],
+  ["Práctica", "Futurismo", "¡Brrrum! El motor ruge, la turbina canta,\n¡viva la velocidad eléctrica!"],
+  ["Práctica", "Futurismo", "Tac-tac-tac, ¡chiss!, la locomotora devora kilómetros.\n¡Hierro! ¡Vapor! ¡Fuerza!"],
+  ["Práctica", "Futurismo", "Oh dinamo magnífica,\nmás hermosa que todas las rosas, te adoro."],
+  ["Práctica", "Futurismo", "¡Zuuum! El aeroplano rompe el viento,\nacero, humo y gloria sobre la fábrica."],
+  ["Práctica", "Futurismo", "Quememos los museos viejos:\nel futuro llega en motocicleta."],
+  ["Práctica", "Futurismo", "Bocinas, pistones, voltios:\n¡la ciudad entera es una máquina!"],
+  ["Práctica", "Cubismo", "sol\nsol sol sol\ntejado tejado tejado\npared ventana pared\npared puerta pared"],
+  ["Práctica", "Cubismo", "L\nL U\nL U N\nL U N A\ntriángulo círculo media cara"],
+  ["Práctica", "Cubismo", "ojo de frente, nariz de perfil,\nla mesa vista desde arriba y desde abajo,\nbotella, guitarra, periódico."],
+  ["Práctica", "Cubismo", "la\ntorre\nsube sube\nletra a letra\nhasta tocar el cielo"],
+  ["Práctica", "Cubismo", "recorte de diario | media guitarra\nun cuadrado de mesa | medio rostro"],
+  ["Práctica", "Cubismo", "g\no\nt\na\ng o t a g o t a\nc h a r c o"],
+  ["Práctica", "Dadaísmo", "Ta ta bu bu zapato lunes\nglo glo paraguas pum."],
+  ["Práctica", "Dadaísmo", "Bim bam cuchara\nel bigote del martes\nnada nada pez pez."],
+  ["Práctica", "Dadaísmo", "Plof. Ministro de queso.\nAga gugu bombilla frita."],
+  ["Práctica", "Dadaísmo", "Tres sardinas votan al ascensor\nporque sí, porque no, porque patata."],
+  ["Práctica", "Dadaísmo", "ro ro ri\ncalcetín presidente\nla la la tornillo"],
+  ["Práctica", "Dadaísmo", "Se vende silencio usado\ncon dos orejas de regalo, ¡pof!"],
+  ["Práctica", "Ultraísmo", "avión gol cronómetro\nestadio sol velocidad azul\nsin puntos ni comas el verano"],
+  ["Práctica", "Ultraísmo", "hélice del cielo\nel nadador corta la piscina\nsilbato salto récord"],
+  ["Práctica", "Ultraísmo", "tranvías encendidos peinan la ciudad\nlos anuncios luminosos beben la noche"],
+  ["Práctica", "Ultraísmo", "el ciclista dibuja ochos en la tarde\ny el reloj aplaude desde la meta"],
+  ["Práctica", "Ultraísmo", "raqueta luna red\nel tenista rompe el horizonte"],
+  ["Práctica", "Ultraísmo", "ventiladores del alba\nel ascensor sube al piso de las estrellas"],
+  ["Práctica", "Creacionismo", "El cielohoja florece una lunatrompa\nrecién nacida de mi voz."],
+  ["Práctica", "Creacionismo", "Yo invento un árbol\nque da campanas en vez de frutos\ny lo planto en el poema."],
+  ["Práctica", "Creacionismo", "Hago nacer un mar sobre la mesa\ny le pongo nombre."],
+  ["Práctica", "Creacionismo", "La golondrina azulancla\nvuela hacia la estrellaluz."],
+  ["Práctica", "Creacionismo", "En mi página amanece un sol cuadrado\nque no existía antes de nombrarlo."],
+  ["Práctica", "Creacionismo", "No canto la lluvia:\nla hago llover en este verso."],
+  ["Práctica", "Surrealismo", "Anoche mi reloj lloraba peces\nmientras las escaleras soñaban con mi madre."],
+  ["Práctica", "Surrealismo", "Un caballo de ceniza bebe en mis venas\ny nadie puede despertarme."],
+  ["Práctica", "Surrealismo", "Tengo la boca llena de hormigas dormidas\nen una habitación sin puertas."],
+  ["Práctica", "Surrealismo", "Los trajes vacíos caminan por el insomnio\nbuscando el cuerpo que perdieron."],
+  ["Práctica", "Surrealismo", "Una mano de cristal abre mi pecho\ny salen palomas heridas de la infancia."],
+  ["Práctica", "Surrealismo", "Bajo mi almohada crece un océano\ndonde se ahogan los nombres prohibidos."]
 ];
 const VANG_DEFS = VANG.map(([group, concept, definition, source], id) => ({ id, group, concept, definition, example: (source ? source + " " : "") + VCLUE[concept] }));
 
@@ -790,7 +805,7 @@ const LEN_DEFS = [
 
 let DEFS = GEO_DEFS;
 const SUBJECTS = {
-  vang: { title: "¿QUÉ VANGUARDIA ES?", topics: [["all", "Todo"], ["Apuntes", "Frases de tus apuntes"], ["Citas", "Citas famosas"], ["Práctica", "Ejemplos inventados"]] },
+  vang: { title: "¿QUÉ VANGUARDIA ES?", topics: [["all", "Todo"], ["Texto real", "Textos reales"], ["Práctica", "Ejemplos inventados"]] },
   lit: { title: "LITERATURA — TEMA 1: AUTORES Y OBRAS", topics: [["all", "Todo"], ["Novela", "Novela"], ["Poesía", "Poesía"], ["Teatro", "Teatro"]] },
   eng2: { title: "VOCABULARIO INGLÉS — TEMA 2", topics: [["all", "Mezclar todo"], ["Education", "Education"], ["Words from the Text", "Words from the Text"], ["Adjectives", "Adjectives"], ["Compound Adjectives", "Compound Adjectives"], ["Phrasal Verbs", "Phrasal Verbs"], ["Extra", "Extra"]] },
   geo2: { title: "GEOGRAFÍA — DEFINICIONES (2.º EXAMEN)", topics: [["all", "Mezclar ambos"], ["Tema clima", "Clima"], ["Tema agua y red hidrográfica", "Agua y red hidrográfica"]] },
@@ -843,7 +858,7 @@ function load() {
     if (raw && typeof raw === "object") STORE = Object.assign(STORE, raw);
   } catch (e) { /* sin localStorage: se sigue sin guardar */ }
   if (STORE.litV !== 3) { delete STORE.per.lit; STORE.litV = 3; }
-  if (STORE.vangV !== 2) { delete STORE.per.vang; STORE.vangV = 2; }
+  if (STORE.vangV !== 3) { delete STORE.per.vang; STORE.vangV = 3; }
   Object.assign(S, STORE.common);
   if (S.litSel) S.litSel = S.litSel.filter(n => LIT.some(a => a[0] === n));
   applySubject(SUBJECTS[STORE.subject] ? STORE.subject : "geo");
