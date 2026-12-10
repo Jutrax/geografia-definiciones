@@ -114,6 +114,10 @@
   .m-row { padding: 10px 0; border-top: 1px solid var(--line); font-size: .88rem; }
   .m-row b { display: block; }
   .m-row span { display: block; color: var(--muted); }
+  #authors { margin-bottom: 14px; padding-block: 14px; }
+  .au-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 12px; margin-top: 12px; }
+  .au-grid label { display: flex; gap: 8px; align-items: center; font-size: .9rem; cursor: pointer; }
+  .au-grid input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; flex: none; }
   .subj:hover { border-color: var(--accent); }
   .subj.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .lbl { align-self: center; font-size: .85rem; color: var(--muted); }
@@ -246,6 +250,7 @@
   <div class="progress"><div id="bar"></div></div>
   <div class="qnum"><span id="qnum"></span><span id="timer"></span><span id="qprog"></span></div>
 
+  <details class="card hidden" id="authors"><summary id="au-sum" style="cursor:pointer; font-weight:700; color:var(--accent)"></summary></details>
   <div class="card" id="card"></div>
   <div class="nav hidden" id="nav">
     <button class="chip" id="btn-prev">← Anterior</button>
@@ -811,14 +816,14 @@ const KEY1 = "geo-defs-v1", KEY = "study-v2";
 const $ = id => document.getElementById(id);
 
 // ---------- Estado ----------
-let S = { subject: "geo", matchSize: 6, matchCheck: "now", dir: "es-en", mode: "test", topic: "all", showPics: true, timed: false, hardFormat: "test", hard: [], right: [], onlyFailed: false, ok: 0, bad: 0, failed: [],
+let S = { subject: "geo", litSel: null, matchSize: 6, matchCheck: "now", dir: "es-en", mode: "test", topic: "all", showPics: true, timed: false, hardFormat: "test", hard: [], right: [], onlyFailed: false, ok: 0, bad: 0, failed: [],
           round: { queue: [], idx: 0, ok: 0, bad: 0, time: 0, timedN: 0, res: {}, last: null, done: false } };
 let answered = false;   // ¿la pregunta actual ya se ha respondido?
 let options = [];       // opciones de la pregunta actual (Fase 1)
 
 // Cada asignatura guarda su propio progreso; los ajustes son comunes
 const PER = ["ok", "bad", "failed", "right", "hard", "onlyFailed", "topic", "round"];
-const COMMON = ["mode", "showPics", "timed", "hardFormat", "dir", "matchSize", "matchCheck"];
+const COMMON = ["mode", "showPics", "timed", "hardFormat", "dir", "matchSize", "matchCheck", "litSel"];
 let STORE = { subject: "geo", common: {}, per: {} };
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]));
 function capture() { STORE.subject = S.subject; STORE.common = pick(S, COMMON); STORE.per[S.subject] = pick(S, PER); }
@@ -915,9 +920,12 @@ document.addEventListener("visibilitychange", () => document.hidden ? timerPause
 // Formato de pregunta que toca: la Fase 3 usa el formato elegido aparte
 const fmt = () => S.mode === "hard" ? S.hardFormat : S.mode;
 
+// En Literatura se puede elegir de qué autores caen las obras
+const chosenAuthor = d => S.subject !== "lit" || !S.litSel || S.litSel.includes(d.concept);
+
 // ---------- Rondas ----------
 function pool() {
-  let p = DEFS.filter(d => S.topic === "all" || d.group === S.topic);
+  let p = DEFS.filter(d => (S.topic === "all" || d.group === S.topic) && chosenAuthor(d));
   if (S.onlyFailed) p = p.filter(d => S.failed.includes(d.id));
   if (S.mode === "hard") p = p.filter(d => S.hard.includes(d.id));
   return p.map(d => d.id);
@@ -954,6 +962,9 @@ function renderStats() {
   $("tab-match").classList.toggle("active", S.mode === "match");
   document.body.classList.toggle("matching", S.mode === "match");
   $("chuleta").classList.toggle("hidden", S.subject !== "vang");
+  $("authors").classList.toggle("hidden", S.subject !== "lit");
+  $("au-sum").textContent = "Elegir autores: " + (S.litSel ? S.litSel.length + " de " + LIT.length : "todos (" + LIT.length + ")");
+  document.querySelectorAll("#authors input").forEach(c => c.checked = !S.litSel || S.litSel.includes(c.value));
   $("hard-format").classList.toggle("hidden", S.mode !== "hard");
   document.querySelectorAll("[data-hfmt]").forEach(b => b.classList.toggle("on", b.dataset.hfmt === S.hardFormat));
   document.querySelectorAll("[data-topic]").forEach(b => b.classList.toggle("on", b.dataset.topic === S.topic));
@@ -1215,8 +1226,10 @@ function next() {
 let M = null, matchQueue = [], matchTimer = null;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
+const matchKey = () => [S.topic, S.matchSize, S.matchCheck, S.litSel].join("|");
+
 function newMatch() {
-  const works = DEFS.filter(d => S.topic === "all" || d.group === S.topic);
+  const works = DEFS.filter(d => (S.topic === "all" || d.group === S.topic) && chosenAuthor(d));
   const names = [...new Set(works.map(d => d.concept))];
   matchQueue = matchQueue.filter(n => names.includes(n));
   const size = Math.min(S.matchSize, names.length);
@@ -1226,8 +1239,9 @@ function newMatch() {
     chosen.push(...matchQueue.splice(0, size - chosen.length));
   }
   // hasta dos obras por autor, como en el examen
-  const picked = chosen.flatMap(n => shuffle(works.filter(d => d.concept === n)).slice(0, 2));
-  M = { key: S.topic + "|" + S.matchSize + "|" + S.matchCheck, authors: shuffle(chosen), works: shuffle(picked),
+  const each = names.length <= 3 ? 4 : 2;
+  const picked = chosen.flatMap(n => shuffle(works.filter(d => d.concept === n)).slice(0, each));
+  M = { key: matchKey(), authors: shuffle(chosen), works: shuffle(picked),
         links: {}, sel: null, errors: 0, graded: false, start: Date.now(), end: 0, wrong: null };
   renderMatch();
 }
@@ -1235,7 +1249,7 @@ function newMatch() {
 const matchDone = () => S.matchCheck === "end" ? M.graded : M.works.every((w, i) => M.links[i] !== undefined);
 
 function renderMatch() {
-  if (!M || M.key !== S.topic + "|" + S.matchSize + "|" + S.matchCheck) { newMatch(); return; }
+  if (!M || M.key !== matchKey()) { newMatch(); return; }
   clearInterval(matchTimer);
   const card = $("card");
   card.innerHTML = "";
@@ -1253,6 +1267,10 @@ function renderMatch() {
     b.onclick = () => { S.matchCheck = k; save(); renderMatch(); };
     opts.append(b);
   });
+  if (!M.works.length) {
+    card.append(el("div", "rv-empty", "No hay obras con esta selección. Elige algún autor o cambia el tema."));
+    return;
+  }
   card.append(opts, el("div", "m-help", "Toca un autor y después su obra. Un autor puede tener más de una."));
 
   const board = el("div", "m-board"); board.id = "board";
@@ -1449,6 +1467,28 @@ Object.entries(VCLUE).forEach(([name, clue]) => {
   const row = el("div", "m-row"); row.append(el("b", "", name), el("span", "", clue));
   $("chuleta").append(row);
 });
+
+// Selector de autores
+const BIG = ["Miguel de Unamuno", "Pío Baroja", "Azorín", "Ramón M.ª del Valle-Inclán", "Rubén Darío", "Antonio Machado",
+             "Juan Ramón Jiménez", "Federico García Lorca", "Rafael Alberti", "Luis Cernuda"];
+function setAuthors(list) {
+  S.litSel = list.length === LIT.length ? null : list;
+  M = null; matchQueue = [];
+  newRound();
+}
+const auBar = el("div", "toolbar"); auBar.style.margin = "12px 0 0";
+[["Todos", () => LIT.map(a => a[0])], ["Ninguno", () => []], ["Los 10 grandes", () => [...BIG]]].forEach(([label, get]) => {
+  const b = el("button", "chip", label); b.onclick = () => setAuthors(get());
+  auBar.append(b);
+});
+const auGrid = el("div", "au-grid");
+LIT.forEach(([name]) => {
+  const l = el("label"), c = el("input"); c.type = "checkbox"; c.value = name;
+  c.onchange = () => setAuthors([...auGrid.querySelectorAll("input:checked")].map(x => x.value));
+  l.append(c, name);
+  auGrid.append(l);
+});
+$("authors").append(auBar, auGrid);
 
 // ---------- Eventos ----------
 function setMode(m) {
