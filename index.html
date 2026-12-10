@@ -91,6 +91,29 @@
   }
   .ej { margin-top: 16px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 8px; text-align: left; font-size: .95rem; }
   .ej i { display: block; margin-top: 4px; }
+  body.matching .stats, body.matching #bar, body.matching .progress, body.matching .qnum, body.matching #nav,
+  body.matching #main-tools, body.matching #hard-format { display: none; }
+  .m-help { color: var(--muted); font-size: .85rem; margin-bottom: 12px; }
+  .m-board { position: relative; display: grid; grid-template-columns: 1fr 1.25fr; column-gap: clamp(34px, 9vw, 90px); align-items: center; }
+  .m-board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .m-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .m-item {
+    border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px;
+    padding: 10px 8px; font-size: clamp(.78rem, 2.4vw, .95rem); cursor: pointer; overflow-wrap: anywhere; line-height: 1.3;
+  }
+  .m-item.work { text-align: left; font-style: italic; }
+  .m-item.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .m-item.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .m-item.bad { border-color: var(--bad); background: var(--bad-soft); animation: shake .3s; }
+  .m-item small { display: block; font-style: normal; font-weight: 700; color: var(--bad); }
+  .m-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 18px; }
+  .m-info { margin-right: auto; font-weight: 700; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .m-list { margin-top: 18px; }
+  .m-list summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .m-row { padding: 10px 0; border-top: 1px solid var(--line); font-size: .88rem; }
+  .m-row b { display: block; }
+  .m-row span { display: block; color: var(--muted); }
   .subj:hover { border-color: var(--accent); }
   .subj.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .lbl { align-self: center; font-size: .85rem; color: var(--muted); }
@@ -182,9 +205,11 @@
     <button class="subj" data-subj="eng">Inglés · Tema 1</button>
     <button class="subj" data-subj="eng2">Inglés · Tema 2</button>
     <button class="subj" data-subj="len">Lengua</button>
+    <button class="subj" data-subj="lit">Lengua · Literatura T.1</button>
   </div>
 
   <div class="tabs">
+    <button class="tab hidden" id="tab-match">Unir con flechas</button>
     <button class="tab" id="tab-test">Fase 1: Test</button>
     <button class="tab" id="tab-write">Fase 2: Escribir</button>
     <button class="tab" id="tab-hard">Fase 3: Difíciles (<span id="hard-count">0</span>)</button>
@@ -197,7 +222,7 @@
     <div class="stat"><b id="s-total">0</b><span>Respondidas</span></div>
   </div>
 
-  <div class="toolbar">
+  <div class="toolbar" id="main-tools">
     <button class="chip" id="btn-failed">Solo falladas (<span id="failed-count">0</span>)</button>
     <button class="chip" id="btn-round">Nueva ronda</button>
     <button class="chip" id="btn-review">Revisar acertadas y falladas</button>
@@ -602,6 +627,54 @@ const ENG2_DEFS = [
   ["Extra", "well-paid", "bien pagado/a"]
 ].map(([group, concept, definition], id) => ({ id, group, concept, definition }));
 
+// Literatura Tema 1 (novela, poesía, Generación del 27 y teatro, 1900-1939), según los apuntes PAU:
+// [autor, otras formas de escribirlo, { género: [obras] }]
+const LIT = [
+  ["Miguel de Unamuno", ["Unamuno"], { Novela: ["Amor y pedagogía", "Niebla", "La tía Tula", "San Manuel Bueno, mártir"], Teatro: ["La venda", "Fedra"] }],
+  ["Pío Baroja", ["Baroja"], { Novela: ["Camino de perfección", "Zalacaín el aventurero", "Aventuras, inventos y mixtificaciones de Silvestre Paradox", "Paradox, rey", "La busca", "Mala hierba", "Aurora roja", "La dama errante", "La ciudad de la niebla", "El árbol de la ciencia", "Las inquietudes de Shanti Andía", "Memorias de un hombre de acción"] }],
+  ["Concha Espina", ["Espina"], { Novela: ["Altar mayor", "La luz de Luzmela", "La esfinge maragata", "Mujeres del Quijote"] }],
+  ["Azorín", ["José Martínez Ruiz"], { Novela: ["La voluntad", "Antonio Azorín", "Las confesiones de un pequeño filósofo"], Teatro: ["Angelita"] }],
+  ["Carmen de Burgos", ["Colombine", "Burgos"], { Novela: ["Puñal de claveles", "La mujer en España", "La misión social de la mujer"] }],
+  ["Ramón M.ª del Valle-Inclán", ["Valle-Inclán", "Ramón María del Valle-Inclán", "Ramón del Valle-Inclán", "Valle"], { Novela: ["Sonata de otoño", "Sonata de estío", "Sonata de primavera", "Sonata de invierno", "Ruedo ibérico", "Tirano Banderas"], Teatro: ["Cara de plata", "Águila de blasón", "Romance de lobos", "Divinas palabras", "Martes de carnaval", "Retablo de la avaricia, la lujuria y la muerte", "Luces de bohemia", "La marquesa Rosalinda", "Tablado de marionetas para la educación de príncipes"] }],
+  ["José Ortega y Gasset", ["Ortega y Gasset", "Ortega"], { Novela: ["La deshumanización del arte", "España invertebrada"] }],
+  ["Ramón Pérez de Ayala", ["Pérez de Ayala"], { Novela: ["AMDG", "Belarmino y Apolonio", "Troteras y danzaderas", "Tigre Juan"] }],
+  ["Gabriel Miró", ["Miró"], { Novela: ["Las cerezas del cementerio", "El obispo leproso", "Nuestro Padre San Daniel"] }],
+  ["Ramón Gómez de la Serna", ["Gómez de la Serna"], { Novela: ["Automoribundia", "La quinta de Palmyra", "Cinelandia", "El doctor inverosímil", "El incongruente", "El torero Caracho"] }],
+  ["Rosa Chacel", ["Chacel"], { Novela: ["Estación de ida y vuelta", "Memorias de Leticia Valle"] }],
+  ["Francisco Ayala", ["Ayala"], { Novela: ["El boxeador y un ángel", "Cazador en el alba", "Muertes de perro"] }],
+  ["Max Aub", ["Aub"], { Novela: ["Campos"] }],
+  ["Luisa Carnés", ["Carnés"], { Novela: ["Tea room. Mujeres obreras"] }],
+  ["Ramón J. Sender", ["Sender"], { Novela: ["Crónicas del alba", "Réquiem por un campesino español"] }],
+  ["Rubén Darío", ["Darío"], { "Poesía": ["Azul", "Prosas profanas", "Cantos de vida y esperanza"] }],
+  ["Antonio Machado", ["Machado"], { "Poesía": ["Soledades. Galerías. Otros poemas", "Campos de Castilla", "Nuevas canciones", "Juan de Mairena"] }],
+  ["Juan Ramón Jiménez", ["Jiménez", "JRJ"], { "Poesía": ["Almas de violeta", "Ninfeas", "Rimas", "Arias tristes", "Jardines lejanos", "Baladas de primavera", "La soledad sonora", "Poemas mágicos y dolientes", "Sonetos espirituales", "Platero y yo", "Diario de un poeta recién casado", "Eternidades", "Piedra y cielo", "Dios deseado y deseante", "Animal de fondo"] }],
+  ["Guillermo de Torre", ["Torre"], { "Poesía": ["Hélices"] }],
+  ["Vicente Huidobro", ["Huidobro"], { "Poesía": ["Altazor"] }],
+  ["César Vallejo", ["Vallejo"], { "Poesía": ["Trilce"] }],
+  ["Pedro Salinas", ["Salinas"], { "Poesía": ["La voz a ti debida", "Razón de amor"] }],
+  ["Jorge Guillén", ["Guillén"], { "Poesía": ["Cántico", "Clamor"] }],
+  ["Gerardo Diego", ["Diego"], { "Poesía": ["Imagen", "Manual de espuma", "Fábula de Equis y Zeda", "Alondra de verdad"] }],
+  ["Vicente Aleixandre", ["Aleixandre"], { "Poesía": ["Pasión de la tierra", "Espadas como labios", "La destrucción o el amor", "Sombra del paraíso"] }],
+  ["Federico García Lorca", ["García Lorca", "Lorca"], { "Poesía": ["Romancero gitano", "Poeta en Nueva York", "Sonetos del amor oscuro"], Teatro: ["El maleficio de la mariposa", "Mariana Pineda", "La zapatera prodigiosa", "Amor de don Perlimplín con Belisa en su jardín", "El público", "Así que pasen cinco años", "Doña Rosita la soltera", "Bodas de sangre", "Yerma", "La casa de Bernarda Alba"] }],
+  ["Dámaso Alonso", ["Alonso"], { "Poesía": ["Hijos de la ira"] }],
+  ["Rafael Alberti", ["Alberti"], { "Poesía": ["Marinero en tierra", "Cal y canto", "Sobre los ángeles", "El poeta en la calle", "Entre el clavel y la espada", "Baladas y canciones del Paraná"] }],
+  ["Luis Cernuda", ["Cernuda"], { "Poesía": ["Égloga, elegía, oda", "Un río, un amor", "Los placeres prohibidos", "Donde habite el olvido", "La realidad y el deseo", "Las nubes", "Desolación de la Quimera"] }],
+  ["Manuel Altolaguirre", ["Altolaguirre"], { "Poesía": ["Las islas invitadas"] }],
+  ["Emilio Prados", ["Prados"], { "Poesía": ["Jardín cerrado"] }],
+  ["Concha Méndez", ["Méndez"], { "Poesía": ["Surtidor"] }],
+  ["Josefina de la Torre", ["De la Torre"], { "Poesía": ["Marzo incompleto", "Poemas de la vida"] }],
+  ["Ernestina de Champourcín", ["Champourcín"], { "Poesía": ["La voz en el viento"] }],
+  ["Carmen Conde", ["Conde"], { "Poesía": ["Mujer sin edén"] }],
+  ["Jacinto Benavente", ["Benavente"], { Teatro: ["Rosas de otoño", "La malquerida", "Los intereses creados"] }],
+  ["Eduardo Marquina", ["Marquina"], { Teatro: ["Las hijas del Cid"] }],
+  ["Francisco Villaespesa", ["Villaespesa"], { Teatro: ["El alcázar de las perlas"] }],
+  ["Carlos Arniches", ["Arniches"], { Teatro: ["La señorita de Trevélez"] }],
+  ["Pedro Muñoz Seca", ["Muñoz Seca"], { Teatro: ["La venganza de don Mendo"] }],
+  ["Hermanos Álvarez Quintero", ["Álvarez Quintero", "Los Quintero", "Serafín y Joaquín Álvarez Quintero", "Quintero"], { Teatro: ["Las de Caín"] }],
+  ["Jacinto Grau", ["Grau"], { Teatro: ["El señor de Pigmalión"] }]
+];
+const LIT_DEFS = LIT.flatMap(([author, alt, byGenre]) => Object.entries(byGenre).flatMap(([group, works]) => works.map(work => ({ group, concept: author, definition: work, alt })))).map((d, id) => ({ id, ...d }));
+
 // Geografía, segundo examen: Tema clima y Tema agua y red hidrográfica
 const GEO2_DEFS = [
   ["Tema clima", "Amplitud térmica", "diferencia entre la temperatura más elevada y la más baja registrada en un lugar, durante un período determinado"],
@@ -672,6 +745,7 @@ const LEN_DEFS = [
 
 let DEFS = GEO_DEFS;
 const SUBJECTS = {
+  lit: { title: "LITERATURA — TEMA 1: AUTORES Y OBRAS", topics: [["all", "Todo"], ["Novela", "Novela"], ["Poesía", "Poesía"], ["Teatro", "Teatro"]] },
   eng2: { title: "VOCABULARIO INGLÉS — TEMA 2", topics: [["all", "Mezclar todo"], ["Education", "Education"], ["Words from the Text", "Words from the Text"], ["Adjectives", "Adjectives"], ["Compound Adjectives", "Compound Adjectives"], ["Phrasal Verbs", "Phrasal Verbs"], ["Extra", "Extra"]] },
   geo2: { title: "GEOGRAFÍA — DEFINICIONES (2.º EXAMEN)", topics: [["all", "Mezclar ambos"], ["Tema clima", "Clima"], ["Tema agua y red hidrográfica", "Agua y red hidrográfica"]] },
   len: { title: "LENGUA — RECURSOS EXPRESIVOS", topics: [["all", "Todos los recursos"]] },
@@ -683,21 +757,21 @@ const KEY1 = "geo-defs-v1", KEY = "study-v2";
 const $ = id => document.getElementById(id);
 
 // ---------- Estado ----------
-let S = { subject: "geo", dir: "es-en", mode: "test", topic: "all", showPics: true, timed: false, hardFormat: "test", hard: [], right: [], onlyFailed: false, ok: 0, bad: 0, failed: [],
+let S = { subject: "geo", matchSize: 6, matchCheck: "now", dir: "es-en", mode: "test", topic: "all", showPics: true, timed: false, hardFormat: "test", hard: [], right: [], onlyFailed: false, ok: 0, bad: 0, failed: [],
           round: { queue: [], idx: 0, ok: 0, bad: 0, time: 0, timedN: 0, res: {}, last: null, done: false } };
 let answered = false;   // ¿la pregunta actual ya se ha respondido?
 let options = [];       // opciones de la pregunta actual (Fase 1)
 
 // Cada asignatura guarda su propio progreso; los ajustes son comunes
 const PER = ["ok", "bad", "failed", "right", "hard", "onlyFailed", "topic", "round"];
-const COMMON = ["mode", "showPics", "timed", "hardFormat", "dir"];
+const COMMON = ["mode", "showPics", "timed", "hardFormat", "dir", "matchSize", "matchCheck"];
 let STORE = { subject: "geo", common: {}, per: {} };
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]));
 function capture() { STORE.subject = S.subject; STORE.common = pick(S, COMMON); STORE.per[S.subject] = pick(S, PER); }
 
 function applySubject(k) {
   S.subject = k;
-  DEFS = k === "eng" ? ENG_DEFS : k === "len" ? LEN_DEFS : k === "geo2" ? GEO2_DEFS : k === "eng2" ? ENG2_DEFS : GEO_DEFS;
+  DEFS = k === "eng" ? ENG_DEFS : k === "len" ? LEN_DEFS : k === "geo2" ? GEO2_DEFS : k === "eng2" ? ENG2_DEFS : k === "lit" ? LIT_DEFS : GEO_DEFS;
   const blank = { queue: [], idx: 0, ok: 0, bad: 0, time: 0, timedN: 0, res: {}, last: null, done: false };
   const saved = STORE.per[k] || {};
   Object.assign(S, { ok: 0, bad: 0, failed: [], right: [], hard: [], onlyFailed: false, topic: "all" }, saved);
@@ -731,6 +805,8 @@ function switchSubject(k) {
   if (k === S.subject) return;
   capture();
   applySubject(k);
+  if (k === "lit") S.mode = "match"; else if (S.mode === "match") S.mode = "test";
+  M = null; matchQueue = [];
   save();
   if (S.round.queue.length && S.round.queue.every(id => byId(id))) render(); else newRound();
 }
@@ -762,6 +838,7 @@ function isCorrect(q, input) {
   const n = cmp(input);
   if (!n) return false;
   if (variants(answerOf(q)).has(n)) return true;
+  if (q.alt && q.alt.some(a => cmp(a) === n)) return true;
   // dos palabras con el mismo significado (p. ej. open-air / outdoors) valen las dos
   if (isEng() && S.dir !== "en-es") return DEFS.some(x => x.id !== q.id && meaningKey(x) === meaningKey(q) && variants(x.concept).has(n));
   return false;
@@ -819,6 +896,9 @@ function renderStats() {
   $("tab-test").classList.toggle("active", S.mode === "test");
   $("tab-write").classList.toggle("active", S.mode === "write");
   $("tab-hard").classList.toggle("active", S.mode === "hard");
+  $("tab-match").classList.toggle("hidden", S.subject !== "lit");
+  $("tab-match").classList.toggle("active", S.mode === "match");
+  document.body.classList.toggle("matching", S.mode === "match");
   $("hard-format").classList.toggle("hidden", S.mode !== "hard");
   document.querySelectorAll("[data-hfmt]").forEach(b => b.classList.toggle("on", b.dataset.hfmt === S.hardFormat));
   document.querySelectorAll("[data-topic]").forEach(b => b.classList.toggle("on", b.dataset.topic === S.topic));
@@ -858,6 +938,8 @@ function renderNav() {
 function render() {
   answered = false;
   $("nav").classList.add("hidden");
+  clearInterval(matchTimer);
+  if (S.mode === "match") { renderStats(); renderMatch(); return; }
   timerReset();
   document.body.classList.remove("reviewing");
   $("btn-review").classList.remove("on");
@@ -885,7 +967,7 @@ function render() {
   const q = currentQ();
   if (q.pic && S.showPics) new Image().src = q.pic[0];
   const head = document.createElement("div"); head.className = "head";
-  const g = document.createElement("div"); g.className = "group"; g.textContent = q.group;
+  const g = document.createElement("div"); g.className = "group"; g.textContent = S.subject === "lit" ? q.group + " · ¿Quién la escribió?" : q.group;
   const hl = document.createElement("label"); hl.className = "hard-toggle";
   const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "hard-cb";
   cb.checked = S.hard.includes(q.id);
@@ -926,7 +1008,11 @@ function render() {
 
 function renderTest(card, q, prev) {
   if (prev && prev.opts) options = prev.opts.map(byId);
-  else options = shuffle([q, ...shuffle(DEFS.filter(x => x.id !== q.id && meaningKey(x) !== meaningKey(q))).slice(0, 3)]);
+  else {
+    const others = shuffle(DEFS.filter(x => x.id !== q.id && meaningKey(x) !== meaningKey(q)));
+    const unique = others.filter((x, i) => others.findIndex(y => answerOf(y) === answerOf(x)) === i);
+    options = shuffle([q, ...unique.slice(0, 3)]);
+  }
   const box = document.createElement("div"); box.className = "options";
   options.forEach(o => {
     const b = document.createElement("button");
@@ -945,7 +1031,7 @@ function renderTest(card, q, prev) {
 function renderWrite(card, q, prev) {
   const row = document.createElement("div"); row.className = "answer-row";
   const inp = document.createElement("input");
-  inp.type = "text"; inp.id = "inp"; inp.placeholder = S.subject === "len" ? "Escribe el recurso…" : !isEng() ? "Escribe el concepto…" : S.dir === "en-es" ? "Escribe el significado en español…" : "Escribe la palabra o expresión en inglés…";
+  inp.type = "text"; inp.id = "inp"; inp.placeholder = S.subject === "lit" ? "Escribe el autor…" : S.subject === "len" ? "Escribe el recurso…" : !isEng() ? "Escribe el concepto…" : S.dir === "en-es" ? "Escribe el significado en español…" : "Escribe la palabra o expresión en inglés…";
   inp.autocomplete = "off"; inp.autocapitalize = "off"; inp.spellcheck = false;
   const b = document.createElement("button"); b.className = "btn"; b.id = "btn-check"; b.textContent = "Comprobar";
   b.onclick = checkWrite;
@@ -1070,6 +1156,177 @@ function next() {
   r.idx = n; r.done = true; save(); render();
 }
 
+// ---------- Juego de unir con flechas (autores y obras) ----------
+let M = null, matchQueue = [], matchTimer = null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+function newMatch() {
+  const works = DEFS.filter(d => S.topic === "all" || d.group === S.topic);
+  const names = [...new Set(works.map(d => d.concept))];
+  matchQueue = matchQueue.filter(n => names.includes(n));
+  const size = Math.min(S.matchSize, names.length);
+  const chosen = matchQueue.splice(0, size);
+  while (chosen.length < size) {
+    matchQueue = shuffle(names.filter(n => !chosen.includes(n)));
+    chosen.push(...matchQueue.splice(0, size - chosen.length));
+  }
+  // hasta dos obras por autor, como en el examen
+  const picked = chosen.flatMap(n => shuffle(works.filter(d => d.concept === n)).slice(0, 2));
+  M = { key: S.topic + "|" + S.matchSize + "|" + S.matchCheck, authors: shuffle(chosen), works: shuffle(picked),
+        links: {}, sel: null, errors: 0, graded: false, start: Date.now(), end: 0, wrong: null };
+  renderMatch();
+}
+
+const matchDone = () => S.matchCheck === "end" ? M.graded : M.works.every((w, i) => M.links[i] !== undefined);
+
+function renderMatch() {
+  if (!M || M.key !== S.topic + "|" + S.matchSize + "|" + S.matchCheck) { newMatch(); return; }
+  clearInterval(matchTimer);
+  const card = $("card");
+  card.innerHTML = "";
+
+  const opts = el("div", "toolbar");
+  opts.append(el("span", "lbl", "Autores:"));
+  [4, 6, 8].forEach(n => {
+    const b = el("button", "chip" + (S.matchSize === n ? " on" : ""), String(n));
+    b.onclick = () => { S.matchSize = n; save(); renderMatch(); };
+    opts.append(b);
+  });
+  opts.append(el("span", "lbl", "Corregir:"));
+  [["now", "Al momento"], ["end", "Al final (como el examen)"]].forEach(([k, label]) => {
+    const b = el("button", "chip" + (S.matchCheck === k ? " on" : ""), label);
+    b.onclick = () => { S.matchCheck = k; save(); renderMatch(); };
+    opts.append(b);
+  });
+  card.append(opts, el("div", "m-help", "Toca un autor y después su obra. Un autor puede tener más de una."));
+
+  const board = el("div", "m-board"); board.id = "board";
+  const left = el("div", "m-col"), right = el("div", "m-col");
+  M.authors.forEach(name => {
+    const b = el("button", "m-item", name); b.dataset.author = name;
+    if (M.sel && M.sel.type === "a" && M.sel.v === name) b.classList.add("sel");
+    b.onclick = () => pickMatch("a", name);
+    left.append(b);
+  });
+  M.works.forEach((w, i) => {
+    const b = el("button", "m-item work", w.definition); b.dataset.work = i;
+    if (M.sel && M.sel.type === "w" && M.sel.v === i) b.classList.add("sel");
+    const linked = M.links[i];
+    if (linked !== undefined && (M.graded || S.matchCheck === "now")) {
+      const ok = linked === w.concept;
+      b.classList.add(ok ? "ok" : "bad");
+      if (!ok) b.append(el("small", "", "Es de " + w.concept));
+    }
+    if (M.wrong && M.wrong.i === i) b.classList.add("bad");
+    b.onclick = () => pickMatch("w", i);
+    right.append(b);
+  });
+  board.append(left, right);
+  card.append(board);
+
+  const foot = el("div", "m-foot");
+  const info = el("span", "m-info"); info.id = "m-info";
+  foot.append(info);
+  if (S.matchCheck === "end" && !M.graded) {
+    const c = el("button", "btn", "Corregir");
+    c.disabled = !M.works.every((w, i) => M.links[i] !== undefined);
+    c.onclick = () => {
+      M.graded = true; M.sel = null; M.end = Date.now();
+      M.errors = M.works.filter((w, i) => M.links[i] !== w.concept).length;
+      renderMatch();
+    };
+    foot.append(c);
+  }
+  const again = el("button", matchDone() ? "btn" : "btn secondary", matchDone() ? "Siguiente ronda" : "Cambiar ronda");
+  again.onclick = newMatch;
+  foot.append(again);
+  card.append(foot);
+
+  const list = el("details", "m-list");
+  list.append(el("summary", "", "Ver la lista de autores y obras"));
+  LIT.forEach(([name, , byGenre]) => {
+    const entries = Object.entries(byGenre).filter(([g]) => S.topic === "all" || g === S.topic);
+    if (!entries.length) return;
+    const row = el("div", "m-row"); row.append(el("b", "", name));
+    entries.forEach(([g, works]) => row.append(el("span", "", g + ": " + works.join(" · "))));
+    list.append(row);
+  });
+  card.append(list);
+
+  drawLines();
+  updateMatchInfo();
+  if (S.timed && !matchDone()) matchTimer = setInterval(updateMatchInfo, 200);
+}
+
+function updateMatchInfo() {
+  const info = $("m-info");
+  if (!info || !M) { clearInterval(matchTimer); return; }
+  const n = M.works.length, linked = Object.keys(M.links).length;
+  let text = matchDone()
+    ? (M.errors ? "Terminado: " + M.errors + (M.errors === 1 ? " error" : " errores") : "¡Todo correcto! 🎉")
+    : linked + " / " + n + " unidas" + (S.matchCheck === "now" ? " · " + M.errors + " errores" : "");
+  if (S.timed) text += " · ⏱ " + fmtT((M.end || Date.now()) - M.start);
+  info.textContent = text;
+}
+
+function pickMatch(type, v) {
+  if (M.graded || M.wrong) return;
+  if (type === "w" && M.links[v] !== undefined) {
+    if (S.matchCheck === "now") return;   // ya está bien unida
+    if (!M.sel) { delete M.links[v]; renderMatch(); return; }
+  }
+  if (!M.sel || M.sel.type === type) {
+    M.sel = M.sel && M.sel.type === type && M.sel.v === v ? null : { type, v };
+    renderMatch();
+    return;
+  }
+  const author = type === "a" ? v : M.sel.v, i = type === "w" ? v : M.sel.v;
+  M.sel = null;
+  if (S.matchCheck === "end" || M.works[i].concept === author) {
+    M.links[i] = author;
+    if (matchDone()) M.end = Date.now();
+    renderMatch();
+  } else {
+    // fallo: la flecha roja se ve un momento y desaparece
+    M.errors++; M.wrong = { author, i };
+    const round = M;
+    renderMatch();
+    setTimeout(() => { round.wrong = null; if (M === round && S.mode === "match") renderMatch(); }, 900);
+  }
+}
+
+function drawLines() {
+  const board = $("board");
+  if (!board) return;
+  board.querySelector("svg")?.remove();
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  const box = board.getBoundingClientRect();
+  const line = (author, i, color) => {
+    const a = [...board.querySelectorAll("[data-author]")].find(x => x.dataset.author === author);
+    const w = board.querySelector('[data-work="' + i + '"]');
+    if (!a || !w) return;
+    const ra = a.getBoundingClientRect(), rw = w.getBoundingClientRect();
+    const x1 = ra.right - box.left, y1 = ra.top + ra.height / 2 - box.top;
+    const x2 = rw.left - box.left, y2 = rw.top + rw.height / 2 - box.top;
+    const l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+    l.setAttribute("stroke", color); l.setAttribute("stroke-width", "2.5"); l.setAttribute("stroke-linecap", "round");
+    const head = document.createElementNS(NS, "path");
+    const ang = Math.atan2(y2 - y1, x2 - x1), p = d => (x2 - 9 * Math.cos(ang + d)) + " " + (y2 - 9 * Math.sin(ang + d));
+    head.setAttribute("d", "M" + x2 + " " + y2 + " L" + p(0.45) + " L" + p(-0.45) + " Z");
+    head.setAttribute("fill", color);
+    svg.append(l, head);
+  };
+  Object.entries(M.links).forEach(([i, author]) => {
+    const ok = M.works[i].concept === author;
+    line(author, i, M.graded || S.matchCheck === "now" ? (ok ? "var(--ok)" : "var(--bad)") : "var(--accent)");
+  });
+  if (M.wrong) line(M.wrong.author, M.wrong.i, "var(--bad)");
+  board.append(svg);
+}
+window.addEventListener("resize", () => { if (S.mode === "match" && M) drawLines(); });
+
 // ---------- Revisión ----------
 let reviewTab = "failed";
 
@@ -1139,6 +1396,7 @@ function setMode(m) {
   S.mode = m;
   if (involvesHard) newRound(); else { save(); render(); }
 }
+$("tab-match").onclick = () => setMode("match");
 $("tab-test").onclick = () => setMode("test");
 $("tab-write").onclick = () => setMode("write");
 $("tab-hard").onclick = () => setMode("hard");
@@ -1177,7 +1435,7 @@ $("btn-reset").onclick = () => {
 };
 
 document.addEventListener("keydown", e => {
-  if (e.key !== "Enter" || document.body.classList.contains("reviewing")) return;
+  if (e.key !== "Enter" || S.mode === "match" || document.body.classList.contains("reviewing")) return;
   if (fmt() === "write" && !S.round.done && S.round.queue.length) {
     e.preventDefault();
     if (!answered) checkWrite(); else next();
