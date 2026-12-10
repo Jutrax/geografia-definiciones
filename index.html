@@ -119,6 +119,11 @@
   .au-grid label { display: flex; gap: 8px; align-items: center; font-size: .9rem; cursor: pointer; }
   .au-grid input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; flex: none; }
   .definition, .rv-row span { white-space: pre-line; }
+  .ls-author { padding: 14px 0; border-top: 1px solid var(--line); }
+  .ls-author:first-child { border-top: 0; padding-top: 0; }
+  .ls-author h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  .ls-author ul { margin: 4px 0 10px; padding-left: 20px; }
+  .ls-author li { margin: 2px 0; }
   .subj:hover { border-color: var(--accent); }
   .subj.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .lbl { align-self: center; font-size: .85rem; color: var(--muted); }
@@ -215,6 +220,7 @@
   </div>
 
   <div class="tabs">
+    <button class="tab hidden" id="tab-list">Lista para estudiar</button>
     <button class="tab hidden" id="tab-match">Unir con flechas</button>
     <button class="tab" id="tab-test">Fase 1: Test</button>
     <button class="tab" id="tab-write">Fase 2: Escribir</button>
@@ -869,7 +875,7 @@ function switchSubject(k) {
   if (k === S.subject) return;
   capture();
   applySubject(k);
-  if (k === "lit") S.mode = "match"; else if (S.mode === "match") S.mode = "test";
+  if (k === "lit") S.mode = "match"; else if (S.mode === "match" || S.mode === "list") S.mode = "test";
   M = null; matchQueue = [];
   save();
   if (S.round.queue.length && S.round.queue.every(id => byId(id))) render(); else newRound();
@@ -965,7 +971,9 @@ function renderStats() {
   $("tab-hard").classList.toggle("active", S.mode === "hard");
   $("tab-match").classList.toggle("hidden", S.subject !== "lit");
   $("tab-match").classList.toggle("active", S.mode === "match");
-  document.body.classList.toggle("matching", S.mode === "match");
+  $("tab-list").classList.toggle("hidden", S.subject !== "lit");
+  $("tab-list").classList.toggle("active", S.mode === "list");
+  document.body.classList.toggle("matching", S.mode === "match" || S.mode === "list");
   $("chuleta").classList.toggle("hidden", S.subject !== "vang");
   $("authors").classList.toggle("hidden", S.subject !== "lit");
   $("au-sum").textContent = "Elegir autores: " + (S.litSel ? S.litSel.length + " de " + LIT.length : "todos (" + LIT.length + ")");
@@ -1011,6 +1019,7 @@ function render() {
   $("nav").classList.add("hidden");
   clearInterval(matchTimer);
   if (S.mode === "match") { renderStats(); renderMatch(); return; }
+  if (S.mode === "list") { renderStats(); renderList(); return; }
   timerReset();
   document.body.classList.remove("reviewing");
   $("btn-review").classList.remove("on");
@@ -1405,6 +1414,27 @@ function drawLines() {
 }
 window.addEventListener("resize", () => { if (S.mode === "match" && M) drawLines(); });
 
+// ---------- Lista de autores y obras para estudiar ----------
+function renderList() {
+  const card = $("card");
+  card.innerHTML = "";
+  LIT.map(a => a[0]).sort((a, b) => a.localeCompare(b, "es")).forEach(name => {
+    if (S.litSel && !S.litSel.includes(name)) return;
+    const byGenre = LIT.find(a => a[0] === name)[2];
+    const entries = Object.entries(byGenre).filter(([g]) => S.topic === "all" || g === S.topic);
+    if (!entries.length) return;
+    const block = el("div", "ls-author");
+    block.append(el("h3", "", name));
+    entries.forEach(([g, works]) => {
+      const ul = el("ul");
+      works.forEach(w => ul.append(el("li", "", w)));
+      block.append(el("div", "group", g), ul);
+    });
+    card.append(block);
+  });
+  if (!card.children.length) card.append(el("div", "rv-empty", "No hay autores con esta selección. Elige alguno o cambia el tema."));
+}
+
 // ---------- Revisión ----------
 let reviewTab = "failed";
 
@@ -1502,6 +1532,7 @@ function setMode(m) {
   if (involvesHard) newRound(); else { save(); render(); }
 }
 $("tab-match").onclick = () => setMode("match");
+$("tab-list").onclick = () => setMode("list");
 $("tab-test").onclick = () => setMode("test");
 $("tab-write").onclick = () => setMode("write");
 $("tab-hard").onclick = () => setMode("hard");
@@ -1540,7 +1571,7 @@ $("btn-reset").onclick = () => {
 };
 
 document.addEventListener("keydown", e => {
-  if (e.key !== "Enter" || S.mode === "match" || document.body.classList.contains("reviewing")) return;
+  if (e.key !== "Enter" || S.mode === "match" || S.mode === "list" || document.body.classList.contains("reviewing")) return;
   if (fmt() === "write" && !S.round.done && S.round.queue.length) {
     e.preventDefault();
     if (!answered) checkWrite(); else next();
