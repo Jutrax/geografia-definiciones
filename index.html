@@ -206,6 +206,7 @@
     <button class="subj" data-subj="eng2">Inglés · Tema 2</button>
     <button class="subj" data-subj="len">Lengua</button>
     <button class="subj" data-subj="lit">Lengua · Literatura T.1</button>
+    <button class="subj" data-subj="vang">Lengua · Vanguardias</button>
   </div>
 
   <div class="tabs">
@@ -252,6 +253,7 @@
     <button class="chip" id="btn-fwd">Siguiente →</button>
   </div>
   <div class="card" id="review"></div>
+  <details class="card m-list hidden" id="chuleta"><summary>Chuleta: cómo reconocer cada vanguardia</summary></details>
 </div>
 
 <script>
@@ -675,6 +677,57 @@ const LIT = [
 ];
 const LIT_DEFS = LIT.flatMap(([author, alt, byGenre]) => Object.entries(byGenre).flatMap(([group, works]) => works.map(work => ({ group, concept: author, definition: work, alt })))).map((d, id) => ({ id, ...d }));
 
+// Vanguardias: reconocer el movimiento a partir de una frase
+const VCLUE = {
+  "Expresionismo": "Alemania · grotesco, caricatura, deformación y angustia (Valle-Inclán).",
+  "Futurismo": "Italia, Marinetti · máquinas, velocidad, deporte, electricidad y onomatopeyas.",
+  "Cubismo": "Francia, Apollinaire · descompone la realidad, caligramas y collage.",
+  "Dadaísmo": "Tzara y Duchamp · absurdo, lenguaje incoherente, balbuceo y burla a lo burgués.",
+  "Ultraísmo": "España, Guillermo de Torre · «ir más allá», temas modernos, poemas visuales y sin puntuación.",
+  "Creacionismo": "Huidobro, Gerardo Diego · el poema crea una realidad nueva, no la imita; palabras inventadas.",
+  "Surrealismo": "Francia, Breton · sueños, subconsciente, escritura automática e imágenes irracionales."
+};
+const VANG = [
+  ["Apuntes", "Expresionismo", "Originado en Alemania, no niega radicalmente la tradición artística, pero acentúa los rasgos en lo grotesco y caricaturesco."],
+  ["Apuntes", "Expresionismo", "Densidad de los adjetivos, aparición de lo absurdo y un tono angustiado y trágico de la existencia."],
+  ["Apuntes", "Expresionismo", "Es el movimiento que se verá reflejado en Valle-Inclán."],
+  ["Apuntes", "Futurismo", "Procedente de Italia, con Marinetti."],
+  ["Apuntes", "Futurismo", "Exalta la mecanización y la tecnología, con temas como la máquina, el cine, la fuerza, el deporte o la energía eléctrica."],
+  ["Apuntes", "Futurismo", "Usa onomatopeyas y busca el dinamismo y la rapidez verbal, rompiendo incluso con la sintaxis."],
+  ["Apuntes", "Cubismo", "Originario de Francia, con Apollinaire."],
+  ["Apuntes", "Cubismo", "Descompone la realidad con composiciones libres."],
+  ["Apuntes", "Cubismo", "La tipografía presenta diferentes tamaños formando imágenes (caligramas) y usa el «collage»."],
+  ["Apuntes", "Dadaísmo", "Fundado por Tristán Tzara en Rumanía y por Marcel Duchamp en Francia."],
+  ["Apuntes", "Dadaísmo", "Propone liberar la fantasía y recurre al lenguaje incoherente, como el balbuceo infantil."],
+  ["Apuntes", "Dadaísmo", "Recurre a lo absurdo como burla a lo burgués."],
+  ["Apuntes", "Ultraísmo", "Promovido por Guillermo de Torre, autor de «Hélices»."],
+  ["Apuntes", "Ultraísmo", "Fue efímero y mezclaba los temas maquinistas y deportivos con los «poemas visuales»."],
+  ["Apuntes", "Ultraísmo", "Pretendía «ir más allá» del novecentismo de la época; suprime los signos de puntuación y pretende captar las sensaciones."],
+  ["Apuntes", "Creacionismo", "Creado por el chileno Vicente Huidobro; destaca el poema «Altazor»."],
+  ["Apuntes", "Creacionismo", "Persigue que el poema sea creación pura y no imitación o traducción de la realidad."],
+  ["Apuntes", "Creacionismo", "Las palabras se eligen mediante el azar y se destruye el lenguaje creando palabras nuevas."],
+  ["Apuntes", "Creacionismo", "Gerardo Diego lo siguió en «Imagen» y «Manual de espuma»."],
+  ["Apuntes", "Surrealismo", "Encabezado por el francés André Breton, fue el ismo más importante."],
+  ["Apuntes", "Surrealismo", "Promueve las imágenes del azar, el subconsciente y los sueños, rompiendo con lo racional y lo moral."],
+  ["Apuntes", "Surrealismo", "La escritura es automática y Juan Larrea fue su difusor en España."],
+  ["Apuntes", "Surrealismo", "Lorca lo emplea en «Poeta en Nueva York» y Alberti en «Sobre los ángeles»."],
+  ["Citas", "Futurismo", "«Un automóvil rugiente es más bello que la Victoria de Samotracia.»", "Marinetti, manifiesto de 1909."],
+  ["Citas", "Futurismo", "«Queremos cantar el amor al peligro, el hábito de la energía y de la temeridad.»", "Marinetti, manifiesto de 1909."],
+  ["Citas", "Creacionismo", "«¿Por qué cantáis la rosa, oh poetas? Hacedla florecer en el poema.»", "Huidobro, «Arte poética»."],
+  ["Citas", "Creacionismo", "«El poeta es un pequeño Dios.»", "Huidobro, «Arte poética»."],
+  ["Citas", "Dadaísmo", "«Coja un periódico. Coja unas tijeras. Escoja en el periódico un artículo de la longitud que cuenta darle a su poema.»", "Tzara, receta para hacer un poema."],
+  ["Citas", "Dadaísmo", "«Dadá no significa nada.»", "Tzara, manifiesto de 1918."],
+  ["Citas", "Surrealismo", "«Automatismo psíquico puro: dictado del pensamiento sin la intervención reguladora de la razón.»", "Breton, manifiesto de 1924."],
+  ["Práctica", "Futurismo", "¡Brrrum! El motor ruge, la turbina canta, ¡viva la velocidad eléctrica!"],
+  ["Práctica", "Surrealismo", "Anoche mi reloj lloraba peces mientras las escaleras soñaban con mi madre."],
+  ["Práctica", "Dadaísmo", "Ta ta bu bu zapato lunes glo glo paraguas pum."],
+  ["Práctica", "Expresionismo", "La mueca deforme del banquero se retuerce, grotesca y angustiada, bajo una luz enferma."],
+  ["Práctica", "Creacionismo", "El cielohoja florece una lunatrompa recién inventada por mi voz."],
+  ["Práctica", "Cubismo", "Las letras, de distintos tamaños, dibujan una torre vista desde varios lados a la vez."],
+  ["Práctica", "Ultraísmo", "avión gol cronómetro estadio sol sin puntos ni comas la sensación del verano"]
+];
+const VANG_DEFS = VANG.map(([group, concept, definition, source], id) => ({ id, group, concept, definition, example: (source ? source + " " : "") + VCLUE[concept] }));
+
 // Geografía, segundo examen: Tema clima y Tema agua y red hidrográfica
 const GEO2_DEFS = [
   ["Tema clima", "Amplitud térmica", "diferencia entre la temperatura más elevada y la más baja registrada en un lugar, durante un período determinado"],
@@ -745,6 +798,7 @@ const LEN_DEFS = [
 
 let DEFS = GEO_DEFS;
 const SUBJECTS = {
+  vang: { title: "¿QUÉ VANGUARDIA ES?", topics: [["all", "Todo"], ["Apuntes", "Frases de tus apuntes"], ["Citas", "Citas famosas"], ["Práctica", "Ejemplos inventados"]] },
   lit: { title: "LITERATURA — TEMA 1: AUTORES Y OBRAS", topics: [["all", "Todo"], ["Novela", "Novela"], ["Poesía", "Poesía"], ["Teatro", "Teatro"]] },
   eng2: { title: "VOCABULARIO INGLÉS — TEMA 2", topics: [["all", "Mezclar todo"], ["Education", "Education"], ["Words from the Text", "Words from the Text"], ["Adjectives", "Adjectives"], ["Compound Adjectives", "Compound Adjectives"], ["Phrasal Verbs", "Phrasal Verbs"], ["Extra", "Extra"]] },
   geo2: { title: "GEOGRAFÍA — DEFINICIONES (2.º EXAMEN)", topics: [["all", "Mezclar ambos"], ["Tema clima", "Clima"], ["Tema agua y red hidrográfica", "Agua y red hidrográfica"]] },
@@ -771,7 +825,7 @@ function capture() { STORE.subject = S.subject; STORE.common = pick(S, COMMON); 
 
 function applySubject(k) {
   S.subject = k;
-  DEFS = k === "eng" ? ENG_DEFS : k === "len" ? LEN_DEFS : k === "geo2" ? GEO2_DEFS : k === "eng2" ? ENG2_DEFS : k === "lit" ? LIT_DEFS : GEO_DEFS;
+  DEFS = k === "eng" ? ENG_DEFS : k === "len" ? LEN_DEFS : k === "geo2" ? GEO2_DEFS : k === "eng2" ? ENG2_DEFS : k === "lit" ? LIT_DEFS : k === "vang" ? VANG_DEFS : GEO_DEFS;
   const blank = { queue: [], idx: 0, ok: 0, bad: 0, time: 0, timedN: 0, res: {}, last: null, done: false };
   const saved = STORE.per[k] || {};
   Object.assign(S, { ok: 0, bad: 0, failed: [], right: [], hard: [], onlyFailed: false, topic: "all" }, saved);
@@ -899,6 +953,7 @@ function renderStats() {
   $("tab-match").classList.toggle("hidden", S.subject !== "lit");
   $("tab-match").classList.toggle("active", S.mode === "match");
   document.body.classList.toggle("matching", S.mode === "match");
+  $("chuleta").classList.toggle("hidden", S.subject !== "vang");
   $("hard-format").classList.toggle("hidden", S.mode !== "hard");
   document.querySelectorAll("[data-hfmt]").forEach(b => b.classList.toggle("on", b.dataset.hfmt === S.hardFormat));
   document.querySelectorAll("[data-topic]").forEach(b => b.classList.toggle("on", b.dataset.topic === S.topic));
@@ -967,7 +1022,7 @@ function render() {
   const q = currentQ();
   if (q.pic && S.showPics) new Image().src = q.pic[0];
   const head = document.createElement("div"); head.className = "head";
-  const g = document.createElement("div"); g.className = "group"; g.textContent = S.subject === "lit" ? q.group + " · ¿Quién la escribió?" : q.group;
+  const g = document.createElement("div"); g.className = "group"; g.textContent = S.subject === "lit" ? q.group + " · ¿Quién la escribió?" : S.subject === "vang" ? (q.group === "Práctica" ? "Ejemplo inventado" : q.group) + " · ¿Qué vanguardia es?" : q.group;
   const hl = document.createElement("label"); hl.className = "hard-toggle";
   const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "hard-cb";
   cb.checked = S.hard.includes(q.id);
@@ -1031,7 +1086,7 @@ function renderTest(card, q, prev) {
 function renderWrite(card, q, prev) {
   const row = document.createElement("div"); row.className = "answer-row";
   const inp = document.createElement("input");
-  inp.type = "text"; inp.id = "inp"; inp.placeholder = S.subject === "lit" ? "Escribe el autor…" : S.subject === "len" ? "Escribe el recurso…" : !isEng() ? "Escribe el concepto…" : S.dir === "en-es" ? "Escribe el significado en español…" : "Escribe la palabra o expresión en inglés…";
+  inp.type = "text"; inp.id = "inp"; inp.placeholder = S.subject === "vang" ? "Escribe la vanguardia…" : S.subject === "lit" ? "Escribe el autor…" : S.subject === "len" ? "Escribe el recurso…" : !isEng() ? "Escribe el concepto…" : S.dir === "en-es" ? "Escribe el significado en español…" : "Escribe la palabra o expresión en inglés…";
   inp.autocomplete = "off"; inp.autocapitalize = "off"; inp.spellcheck = false;
   const b = document.createElement("button"); b.className = "btn"; b.id = "btn-check"; b.textContent = "Comprobar";
   b.onclick = checkWrite;
@@ -1105,7 +1160,7 @@ function showPic(q) {
 function showExample(q) {
   if (!q.example) return;
   const box = document.createElement("div"); box.className = "ej";
-  box.append("Ejemplo:");
+  box.append(S.subject === "vang" ? "Cómo reconocerlo:" : "Ejemplo:");
   const i = document.createElement("i"); i.textContent = q.example;
   box.append(i);
   $("card").insertBefore(box, $("next"));
@@ -1389,6 +1444,11 @@ function toggleReview() {
   timerPause();
   renderReview();
 }
+
+Object.entries(VCLUE).forEach(([name, clue]) => {
+  const row = el("div", "m-row"); row.append(el("b", "", name), el("span", "", clue));
+  $("chuleta").append(row);
+});
 
 // ---------- Eventos ----------
 function setMode(m) {
