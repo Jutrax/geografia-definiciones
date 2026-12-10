@@ -634,51 +634,43 @@ const ENG2_DEFS = [
   ["Extra", "well-paid", "bien pagado/a"]
 ].map(([group, concept, definition], id) => ({ id, group, concept, definition }));
 
-// Literatura Tema 1 (novela, poesía, Generación del 27 y teatro, 1900-1939), según los apuntes PAU:
+// Literatura Tema 1 (novela, poesía, Generación del 27 y teatro, 1900-1939), según los esquemas de los apuntes PAU:
 // [autor, otras formas de escribirlo, { género: [obras] }]
 const LIT = [
-  ["Miguel de Unamuno", ["Unamuno"], { Novela: ["Amor y pedagogía", "Niebla", "La tía Tula", "San Manuel Bueno, mártir"], Teatro: ["La venda", "Fedra"] }],
-  ["Pío Baroja", ["Baroja"], { Novela: ["Camino de perfección", "Zalacaín el aventurero", "Aventuras, inventos y mixtificaciones de Silvestre Paradox", "Paradox, rey", "La busca", "Mala hierba", "Aurora roja", "La dama errante", "La ciudad de la niebla", "El árbol de la ciencia", "Las inquietudes de Shanti Andía", "Memorias de un hombre de acción"] }],
-  ["Concha Espina", ["Espina"], { Novela: ["Altar mayor", "La luz de Luzmela", "La esfinge maragata", "Mujeres del Quijote"] }],
-  ["Azorín", ["José Martínez Ruiz"], { Novela: ["La voluntad", "Antonio Azorín", "Las confesiones de un pequeño filósofo"], Teatro: ["Angelita"] }],
-  ["Carmen de Burgos", ["Colombine", "Burgos"], { Novela: ["Puñal de claveles", "La mujer en España", "La misión social de la mujer"] }],
-  ["Ramón M.ª del Valle-Inclán", ["Valle-Inclán", "Ramón María del Valle-Inclán", "Ramón del Valle-Inclán", "Valle"], { Novela: ["Sonata de otoño", "Sonata de estío", "Sonata de primavera", "Sonata de invierno", "Ruedo ibérico", "Tirano Banderas"], Teatro: ["Cara de plata", "Águila de blasón", "Romance de lobos", "Divinas palabras", "Martes de carnaval", "Retablo de la avaricia, la lujuria y la muerte", "Luces de bohemia", "La marquesa Rosalinda", "Tablado de marionetas para la educación de príncipes"] }],
-  ["José Ortega y Gasset", ["Ortega y Gasset", "Ortega"], { Novela: ["La deshumanización del arte", "España invertebrada"] }],
-  ["Ramón Pérez de Ayala", ["Pérez de Ayala"], { Novela: ["AMDG", "Belarmino y Apolonio", "Troteras y danzaderas", "Tigre Juan"] }],
-  ["Gabriel Miró", ["Miró"], { Novela: ["Las cerezas del cementerio", "El obispo leproso", "Nuestro Padre San Daniel"] }],
-  ["Ramón Gómez de la Serna", ["Gómez de la Serna"], { Novela: ["Automoribundia", "La quinta de Palmyra", "Cinelandia", "El doctor inverosímil", "El incongruente", "El torero Caracho"] }],
-  ["Rosa Chacel", ["Chacel"], { Novela: ["Estación de ida y vuelta", "Memorias de Leticia Valle"] }],
-  ["Francisco Ayala", ["Ayala"], { Novela: ["El boxeador y un ángel", "Cazador en el alba", "Muertes de perro"] }],
-  ["Max Aub", ["Aub"], { Novela: ["Campos"] }],
-  ["Luisa Carnés", ["Carnés"], { Novela: ["Tea room. Mujeres obreras"] }],
-  ["Ramón J. Sender", ["Sender"], { Novela: ["Crónicas del alba", "Réquiem por un campesino español"] }],
-  ["Rubén Darío", ["Darío"], { "Poesía": ["Azul", "Prosas profanas", "Cantos de vida y esperanza"] }],
-  ["Antonio Machado", ["Machado"], { "Poesía": ["Soledades. Galerías. Otros poemas", "Campos de Castilla", "Nuevas canciones", "Juan de Mairena"] }],
-  ["Juan Ramón Jiménez", ["Jiménez", "JRJ"], { "Poesía": ["Almas de violeta", "Ninfeas", "Rimas", "Arias tristes", "Jardines lejanos", "Baladas de primavera", "La soledad sonora", "Poemas mágicos y dolientes", "Sonetos espirituales", "Platero y yo", "Diario de un poeta recién casado", "Eternidades", "Piedra y cielo", "Dios deseado y deseante", "Animal de fondo"] }],
-  ["Guillermo de Torre", ["Torre"], { "Poesía": ["Hélices"] }],
-  ["Vicente Huidobro", ["Huidobro"], { "Poesía": ["Altazor"] }],
-  ["César Vallejo", ["Vallejo"], { "Poesía": ["Trilce"] }],
+  ["Miguel de Unamuno", ["Unamuno"], { Novela: ["Niebla", "San Manuel Bueno, mártir", "La tía Tula", "Amor y pedagogía"], Teatro: ["Fedra", "El otro"] }],
+  ["Pío Baroja", ["Baroja"], { Novela: ["Camino de perfección", "La busca", "El árbol de la ciencia"] }],
+  ["Azorín", ["José Martínez Ruiz"], { Novela: ["La voluntad", "Antonio Azorín"] }],
+  ["Carmen de Burgos", ["Colombine", "Burgos"], { Novela: ["La misión social de la mujer", "Puñal de claveles"] }],
+  ["Concha Espina", ["Espina"], { Novela: ["Altar mayor"] }],
+  ["Ramón M.ª del Valle-Inclán", ["Valle-Inclán", "Ramón María del Valle-Inclán", "Ramón del Valle-Inclán", "Valle"], { Novela: ["Sonatas", "Tirano Banderas"], Teatro: ["Águila de blasón", "Romance de lobos", "Cara de plata", "Divinas palabras", "Farsa italiana de la enamorada del rey", "Farsa y licencia de la reina castiza", "Luces de bohemia", "Martes de carnaval", "Los cuernos de don Friolera", "La hija del capitán", "Las galas del difunto"] }],
+  ["Ramón Pérez de Ayala", ["Pérez de Ayala"], { Novela: ["A.M.D.G.", "Troteras y danzaderas"] }],
+  ["Gabriel Miró", ["Miró"], { Novela: ["Las cerezas del cementerio", "El obispo leproso"] }],
+  ["Ramón Gómez de la Serna", ["Gómez de la Serna"], { Novela: ["El doctor inverosímil"] }],
+  ["Rosa Chacel", ["Chacel"], { Novela: ["Memorias de Leticia Valle"] }],
+  ["Francisco Ayala", ["Ayala"], { Novela: ["Muertes de perro"] }],
+  ["Max Aub", ["Aub"], { Novela: ["Campos"], Teatro: ["San Juan", "No"] }],
+  ["Ramón J. Sender", ["Sender"], { Novela: ["Réquiem por un campesino español", "Crónica del alba"] }],
+  ["Luisa Carnés", ["Carnés"], { Novela: ["Tea rooms. Mujeres obreras"] }],
+  ["Rubén Darío", ["Darío"], { "Poesía": ["Azul...", "Prosas profanas", "Cantos de vida y esperanza"] }],
+  ["Antonio Machado", ["Machado"], { "Poesía": ["Soledades", "Soledades. Galerías. Otros poemas", "Campos de Castilla", "Nuevas canciones"] }],
+  ["Juan Ramón Jiménez", ["Jiménez", "JRJ"], { "Poesía": ["Almas de violeta", "Ninfeas", "La soledad sonora", "Sonetos espirituales", "Diario de un poeta recién casado", "Eternidades", "Animal de fondo", "Dios deseado y deseante"] }],
   ["Pedro Salinas", ["Salinas"], { "Poesía": ["La voz a ti debida", "Razón de amor"] }],
-  ["Jorge Guillén", ["Guillén"], { "Poesía": ["Cántico", "Clamor"] }],
-  ["Gerardo Diego", ["Diego"], { "Poesía": ["Imagen", "Manual de espuma", "Fábula de Equis y Zeda", "Alondra de verdad"] }],
-  ["Vicente Aleixandre", ["Aleixandre"], { "Poesía": ["Pasión de la tierra", "Espadas como labios", "La destrucción o el amor", "Sombra del paraíso"] }],
-  ["Federico García Lorca", ["García Lorca", "Lorca"], { "Poesía": ["Romancero gitano", "Poeta en Nueva York", "Sonetos del amor oscuro"], Teatro: ["El maleficio de la mariposa", "Mariana Pineda", "La zapatera prodigiosa", "Amor de don Perlimplín con Belisa en su jardín", "El público", "Así que pasen cinco años", "Doña Rosita la soltera", "Bodas de sangre", "Yerma", "La casa de Bernarda Alba"] }],
+  ["Jorge Guillén", ["Guillén"], { "Poesía": ["Cántico", "Clamor", "Aire nuestro"] }],
+  ["Gerardo Diego", ["Diego"], { "Poesía": ["Imagen", "Fábula de Equis y Zeda", "Alondra de verdad"] }],
+  ["Federico García Lorca", ["García Lorca", "Lorca"], { "Poesía": ["Romancero gitano", "Poeta en Nueva York"], Teatro: ["Mariana Pineda", "La zapatera prodigiosa", "Amor de don Perlimplín con Belisa en su jardín", "El público", "Así que pasen cinco años", "Bodas de sangre", "Yerma", "La casa de Bernarda Alba", "Doña Rosita la soltera", "Comedia sin título"] }],
+  ["Rafael Alberti", ["Alberti"], { "Poesía": ["Marinero en tierra", "Sobre los ángeles", "El poeta en la calle", "Baladas y canciones del Paraná"], Teatro: ["El hombre deshabitado", "El adefesio", "Noche de guerra en el Museo del Prado"] }],
+  ["Luis Cernuda", ["Cernuda"], { "Poesía": ["Égloga, elegía, oda", "Los placeres prohibidos", "Donde habite el olvido", "Las nubes", "Desolación de la Quimera", "La realidad y el deseo"] }],
+  ["Vicente Aleixandre", ["Aleixandre"], { "Poesía": ["La destrucción o el amor", "Sombra del paraíso"] }],
+  ["Concha Méndez", ["Méndez"], { "Poesía": ["Canciones de mar y tierra"] }],
+  ["Josefina de la Torre", ["De la Torre"], { "Poesía": ["Marzo incompleto"] }],
   ["Dámaso Alonso", ["Alonso"], { "Poesía": ["Hijos de la ira"] }],
-  ["Rafael Alberti", ["Alberti"], { "Poesía": ["Marinero en tierra", "Cal y canto", "Sobre los ángeles", "El poeta en la calle", "Entre el clavel y la espada", "Baladas y canciones del Paraná"] }],
-  ["Luis Cernuda", ["Cernuda"], { "Poesía": ["Égloga, elegía, oda", "Un río, un amor", "Los placeres prohibidos", "Donde habite el olvido", "La realidad y el deseo", "Las nubes", "Desolación de la Quimera"] }],
-  ["Manuel Altolaguirre", ["Altolaguirre"], { "Poesía": ["Las islas invitadas"] }],
-  ["Emilio Prados", ["Prados"], { "Poesía": ["Jardín cerrado"] }],
-  ["Concha Méndez", ["Méndez"], { "Poesía": ["Surtidor"] }],
-  ["Josefina de la Torre", ["De la Torre"], { "Poesía": ["Marzo incompleto", "Poemas de la vida"] }],
-  ["Ernestina de Champourcín", ["Champourcín"], { "Poesía": ["La voz en el viento"] }],
   ["Carmen Conde", ["Conde"], { "Poesía": ["Mujer sin edén"] }],
-  ["Jacinto Benavente", ["Benavente"], { Teatro: ["Rosas de otoño", "La malquerida", "Los intereses creados"] }],
-  ["Eduardo Marquina", ["Marquina"], { Teatro: ["Las hijas del Cid"] }],
-  ["Francisco Villaespesa", ["Villaespesa"], { Teatro: ["El alcázar de las perlas"] }],
+  ["Jacinto Benavente", ["Benavente"], { Teatro: ["Señora ama", "La malquerida", "Los intereses creados"] }],
   ["Carlos Arniches", ["Arniches"], { Teatro: ["La señorita de Trevélez"] }],
+  ["Hermanos Álvarez Quintero", ["Álvarez Quintero", "Los Quintero", "Serafín y Joaquín Álvarez Quintero", "Quintero"], { Teatro: ["Malvaloca"] }],
   ["Pedro Muñoz Seca", ["Muñoz Seca"], { Teatro: ["La venganza de don Mendo"] }],
-  ["Hermanos Álvarez Quintero", ["Álvarez Quintero", "Los Quintero", "Serafín y Joaquín Álvarez Quintero", "Quintero"], { Teatro: ["Las de Caín"] }],
-  ["Jacinto Grau", ["Grau"], { Teatro: ["El señor de Pigmalión"] }]
+  ["Miguel Hernández", ["Hernández"], { Teatro: ["Quién te ha visto y quién te ve", "El labrador de más aire"] }],
+  ["Alejandro Casona", ["Casona"], { Teatro: ["La sirena varada", "La dama del alba"] }]
 ];
 const LIT_DEFS = LIT.flatMap(([author, alt, byGenre]) => Object.entries(byGenre).flatMap(([group, works]) => works.map(work => ({ group, concept: author, definition: work, alt })))).map((d, id) => ({ id, ...d }));
 
@@ -855,7 +847,9 @@ function load() {
     }
     if (raw && typeof raw === "object") STORE = Object.assign(STORE, raw);
   } catch (e) { /* sin localStorage: se sigue sin guardar */ }
+  if (STORE.litV !== 2) { delete STORE.per.lit; STORE.litV = 2; }
   Object.assign(S, STORE.common);
+  if (S.litSel) S.litSel = S.litSel.filter(n => LIT.some(a => a[0] === n));
   applySubject(SUBJECTS[STORE.subject] ? STORE.subject : "geo");
 }
 function save() { try { capture(); localStorage.setItem(KEY, JSON.stringify(STORE)); } catch (e) {} }
