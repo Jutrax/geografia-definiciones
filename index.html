@@ -1476,7 +1476,7 @@ const auBar = el("div", "toolbar"); auBar.style.margin = "12px 0 0";
   auBar.append(b);
 });
 const auGrid = el("div", "au-grid");
-LIT.forEach(([name]) => {
+LIT.map(a => a[0]).sort((a, b) => a.localeCompare(b, "es")).forEach(name => {
   const l = el("label"), c = el("input"); c.type = "checkbox"; c.value = name;
   c.onchange = () => setAuthors([...auGrid.querySelectorAll("input:checked")].map(x => x.value));
   l.append(c, name);
