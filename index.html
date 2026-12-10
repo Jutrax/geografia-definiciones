@@ -637,7 +637,7 @@ const ENG2_DEFS = [
 // Literatura Tema 1 (novela, poesía, Generación del 27 y teatro, 1900-1939), según los esquemas de los apuntes PAU:
 // [autor, otras formas de escribirlo, { género: [obras] }]
 const LIT = [
-  ["Miguel de Unamuno", ["Unamuno"], { Novela: ["Niebla", "San Manuel Bueno, mártir", "La tía Tula", "Amor y pedagogía"], Teatro: ["Fedra", "El otro"] }],
+  ["Miguel de Unamuno", ["Unamuno"], { Novela: ["Niebla", "San Manuel Bueno, mártir", "La tía Tula"], Teatro: ["Fedra", "El otro"] }],
   ["Pío Baroja", ["Baroja"], { Novela: ["Camino de perfección", "La busca", "El árbol de la ciencia"] }],
   ["Azorín", ["José Martínez Ruiz"], { Novela: ["La voluntad", "Antonio Azorín"] }],
   ["Carmen de Burgos", ["Colombine", "Burgos"], { Novela: ["La misión social de la mujer", "Puñal de claveles"] }],
@@ -679,7 +679,7 @@ const VCLUE = {
   "Expresionismo": "Alemania · grotesco, caricatura, deformación y angustia (Valle-Inclán).",
   "Futurismo": "Italia, Marinetti · máquinas, velocidad, deporte, electricidad y onomatopeyas.",
   "Cubismo": "Francia, Apollinaire · descompone la realidad, caligramas y collage.",
-  "Dadaísmo": "Tzara y Duchamp · absurdo, lenguaje incoherente, balbuceo y burla a lo burgués.",
+  "Dadaísmo": "Tzara · absurdo, lenguaje incoherente, balbuceo y burla a lo burgués.",
   "Ultraísmo": "España, Guillermo de Torre · «ir más allá», temas modernos, poemas visuales y sin puntuación.",
   "Creacionismo": "Huidobro, Gerardo Diego · el poema crea una realidad nueva, no la imita; palabras inventadas.",
   "Surrealismo": "Francia, Breton · sueños, subconsciente, escritura automática e imágenes irracionales."
@@ -694,24 +694,24 @@ const VANG = [
   ["Apuntes", "Cubismo", "Originario de Francia, con Apollinaire."],
   ["Apuntes", "Cubismo", "Descompone la realidad con composiciones libres."],
   ["Apuntes", "Cubismo", "La tipografía presenta diferentes tamaños formando imágenes (caligramas) y usa el «collage»."],
-  ["Apuntes", "Dadaísmo", "Fundado por Tristán Tzara en Rumanía y por Marcel Duchamp en Francia."],
+  ["Apuntes", "Dadaísmo", "Su autor es Tristán Tzara."],
   ["Apuntes", "Dadaísmo", "Propone liberar la fantasía y recurre al lenguaje incoherente, como el balbuceo infantil."],
   ["Apuntes", "Dadaísmo", "Recurre a lo absurdo como burla a lo burgués."],
-  ["Apuntes", "Ultraísmo", "Promovido por Guillermo de Torre, autor de «Hélices»."],
+  ["Apuntes", "Ultraísmo", "Su autor es Guillermo de Torre."],
   ["Apuntes", "Ultraísmo", "Fue efímero y mezclaba los temas maquinistas y deportivos con los «poemas visuales»."],
   ["Apuntes", "Ultraísmo", "Pretendía «ir más allá» del novecentismo de la época; suprime los signos de puntuación y pretende captar las sensaciones."],
-  ["Apuntes", "Creacionismo", "Creado por el chileno Vicente Huidobro; destaca el poema «Altazor»."],
+  ["Apuntes", "Creacionismo", "Entre sus autores está Vicente Huidobro."],
   ["Apuntes", "Creacionismo", "Persigue que el poema sea creación pura y no imitación o traducción de la realidad."],
   ["Apuntes", "Creacionismo", "Las palabras se eligen mediante el azar y se destruye el lenguaje creando palabras nuevas."],
-  ["Apuntes", "Creacionismo", "Gerardo Diego lo siguió en «Imagen» y «Manual de espuma»."],
+  ["Apuntes", "Creacionismo", "Gerardo Diego lo cultivó en «Imagen»."],
   ["Apuntes", "Surrealismo", "Encabezado por el francés André Breton, fue el ismo más importante."],
   ["Apuntes", "Surrealismo", "Promueve las imágenes del azar, el subconsciente y los sueños, rompiendo con lo racional y lo moral."],
   ["Apuntes", "Surrealismo", "La escritura es automática y Juan Larrea fue su difusor en España."],
   ["Apuntes", "Surrealismo", "Lorca lo emplea en «Poeta en Nueva York» y Alberti en «Sobre los ángeles»."],
   ["Citas", "Futurismo", "«Un automóvil rugiente es más bello que la Victoria de Samotracia.»", "Marinetti, manifiesto de 1909."],
   ["Citas", "Futurismo", "«Queremos cantar el amor al peligro, el hábito de la energía y de la temeridad.»", "Marinetti, manifiesto de 1909."],
-  ["Citas", "Creacionismo", "«¿Por qué cantáis la rosa, oh poetas? Hacedla florecer en el poema.»", "Huidobro, «Arte poética»."],
-  ["Citas", "Creacionismo", "«El poeta es un pequeño Dios.»", "Huidobro, «Arte poética»."],
+  ["Citas", "Creacionismo", "«¿Por qué cantáis la rosa, oh poetas? Hacedla florecer en el poema.»", "Huidobro."],
+  ["Citas", "Creacionismo", "«El poeta es un pequeño Dios.»", "Huidobro."],
   ["Citas", "Dadaísmo", "«Coja un periódico. Coja unas tijeras. Escoja en el periódico un artículo de la longitud que cuenta darle a su poema.»", "Tzara, receta para hacer un poema."],
   ["Citas", "Dadaísmo", "«Dadá no significa nada.»", "Tzara, manifiesto de 1918."],
   ["Citas", "Surrealismo", "«Automatismo psíquico puro: dictado del pensamiento sin la intervención reguladora de la razón.»", "Breton, manifiesto de 1924."],
@@ -847,7 +847,7 @@ function load() {
     }
     if (raw && typeof raw === "object") STORE = Object.assign(STORE, raw);
   } catch (e) { /* sin localStorage: se sigue sin guardar */ }
-  if (STORE.litV !== 2) { delete STORE.per.lit; STORE.litV = 2; }
+  if (STORE.litV !== 3) { delete STORE.per.lit; STORE.litV = 3; }
   Object.assign(S, STORE.common);
   if (S.litSel) S.litSel = S.litSel.filter(n => LIT.some(a => a[0] === n));
   applySubject(SUBJECTS[STORE.subject] ? STORE.subject : "geo");
