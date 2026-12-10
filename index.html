@@ -676,7 +676,6 @@ const LIT_DEFS = LIT.flatMap(([author, alt, byGenre]) => Object.entries(byGenre)
 
 // Vanguardias: reconocer el movimiento a partir de una frase
 const VCLUE = {
-  "Expresionismo": "Alemania · grotesco, caricatura, deformación y angustia (Valle-Inclán).",
   "Futurismo": "Italia, Marinetti · máquinas, velocidad, deporte, electricidad y onomatopeyas.",
   "Cubismo": "Francia, Apollinaire · descompone la realidad, caligramas y collage.",
   "Dadaísmo": "Tzara · absurdo, lenguaje incoherente, balbuceo y burla a lo burgués.",
@@ -685,9 +684,6 @@ const VCLUE = {
   "Surrealismo": "Francia, Breton · sueños, subconsciente, escritura automática e imágenes irracionales."
 };
 const VANG = [
-  ["Apuntes", "Expresionismo", "Originado en Alemania, no niega radicalmente la tradición artística, pero acentúa los rasgos en lo grotesco y caricaturesco."],
-  ["Apuntes", "Expresionismo", "Densidad de los adjetivos, aparición de lo absurdo y un tono angustiado y trágico de la existencia."],
-  ["Apuntes", "Expresionismo", "Es el movimiento que se verá reflejado en Valle-Inclán."],
   ["Apuntes", "Futurismo", "Procedente de Italia, con Marinetti."],
   ["Apuntes", "Futurismo", "Exalta la mecanización y la tecnología, con temas como la máquina, el cine, la fuerza, el deporte o la energía eléctrica."],
   ["Apuntes", "Futurismo", "Usa onomatopeyas y busca el dinamismo y la rapidez verbal, rompiendo incluso con la sintaxis."],
@@ -718,7 +714,6 @@ const VANG = [
   ["Práctica", "Futurismo", "¡Brrrum! El motor ruge, la turbina canta, ¡viva la velocidad eléctrica!"],
   ["Práctica", "Surrealismo", "Anoche mi reloj lloraba peces mientras las escaleras soñaban con mi madre."],
   ["Práctica", "Dadaísmo", "Ta ta bu bu zapato lunes glo glo paraguas pum."],
-  ["Práctica", "Expresionismo", "La mueca deforme del banquero se retuerce, grotesca y angustiada, bajo una luz enferma."],
   ["Práctica", "Creacionismo", "El cielohoja florece una lunatrompa recién inventada por mi voz."],
   ["Práctica", "Cubismo", "Las letras, de distintos tamaños, dibujan una torre vista desde varios lados a la vez."],
   ["Práctica", "Ultraísmo", "avión gol cronómetro estadio sol sin puntos ni comas la sensación del verano"]
@@ -848,6 +843,7 @@ function load() {
     if (raw && typeof raw === "object") STORE = Object.assign(STORE, raw);
   } catch (e) { /* sin localStorage: se sigue sin guardar */ }
   if (STORE.litV !== 3) { delete STORE.per.lit; STORE.litV = 3; }
+  if (STORE.vangV !== 2) { delete STORE.per.vang; STORE.vangV = 2; }
   Object.assign(S, STORE.common);
   if (S.litSel) S.litSel = S.litSel.filter(n => LIT.some(a => a[0] === n));
   applySubject(SUBJECTS[STORE.subject] ? STORE.subject : "geo");
